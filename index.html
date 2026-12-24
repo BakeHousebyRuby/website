@@ -224,21 +224,6 @@
               <div class="relative p-6 sm:p-8 rounded-full bg-white/75 backdrop-blur-sm border-2 border-pastel shadow-badge">
                 <div id="hero-logo-container" class="w-60 h-60 sm:w-72 sm:h-72 logo-badge"></div>
               </div>
-
-              <!-- Sticker Style Toggle -->
-              <div class="mt-6 bg-white/90 backdrop-blur border border-pastel/80 rounded-2xl p-2 shadow-sm flex flex-col items-center gap-2">
-                <div class="flex items-center gap-1.5">
-                  <button id="toggle-classic" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition-all bg-charcoal text-cream shadow-sm">
-                    Classic Sticker
-                  </button>
-                  <button id="toggle-pastel" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition-all text-charcoal hover:bg-pastel/40">
-                    Pastel Pink Sticker
-                  </button>
-                </div>
-                <p id="sticker-note" class="text-[11px] text-charcoallight px-2 text-center">
-                  Signature charcoal &amp; warm cream sticker on our boxes!
-                </p>
-              </div>
             </div>
           </div>
         </div>
@@ -273,10 +258,10 @@
               <p class="text-xs sm:text-sm text-charcoal font-medium mt-0.5">Preview base cake + cream rates across weights (scales proportionally):</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5" id="weight-scale-pills">
-              <button type="button" data-mult="1" data-label="500g" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-charcoal text-cream shadow-sm transition-all">500g (Base)</button>
-              <button type="button" data-mult="2" data-label="1 kg" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-charcoal border border-pastel hover:bg-pastel/40 transition-all">1 kg (2×)</button>
-              <button type="button" data-mult="3" data-label="1.5 kg" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-charcoal border border-pastel hover:bg-pastel/40 transition-all">1.5 kg (3×)</button>
-              <button type="button" data-mult="4" data-label="2 kg" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-charcoal border border-pastel hover:bg-pastel/40 transition-all">2 kg+ (4×)</button>
+              <button type="button" data-mult="1" data-label="500g" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-charcoal text-cream shadow-sm transition-all">500g</button>
+              <button type="button" data-mult="2" data-label="1 kg" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-charcoal border border-pastel hover:bg-pastel/40 transition-all">1 kg</button>
+              <button type="button" data-mult="3" data-label="1.5 kg" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-charcoal border border-pastel hover:bg-pastel/40 transition-all">1.5 kg</button>
+              <button type="button" data-mult="4" data-label="2 kg" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-charcoal border border-pastel hover:bg-pastel/40 transition-all">2 kg+</button>
             </div>
           </div>
           <div class="pt-4 grid sm:grid-cols-2 gap-3 text-xs text-charcoallight leading-relaxed">
@@ -354,7 +339,7 @@
               </div>
             </div>
 
-            <div class="grid sm:grid-cols-3 gap-5">
+            <div class="grid sm:grid-cols-2 gap-5">
               <div>
                 <label for="customerEmail" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Email Address</label>
                 <input type="email" id="customerEmail" placeholder="e.g., ananya@example.com"
@@ -364,14 +349,6 @@
                 <label for="eventDate" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Event Date *</label>
                 <input type="date" id="eventDate" required
                   class="w-full px-4 py-3 rounded-2xl bg-white border border-pastel/90 text-sm focus:outline-none focus:ring-2 focus:ring-berry/40 focus:border-berry" />
-              </div>
-              <div>
-                <label for="fulfillmentType" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Pickup / Delivery *</label>
-                <select id="fulfillmentType" required
-                  class="w-full px-4 py-3 rounded-2xl bg-white border border-pastel/90 text-sm focus:outline-none focus:ring-2 focus:ring-berry/40 focus:border-berry">
-                  <option value="Studio Pickup (Nallagandla)">Studio Pickup (Nallagandla)</option>
-                  <option value="Local Delivery">Local Delivery</option>
-                </select>
               </div>
             </div>
 
@@ -398,48 +375,26 @@
             <div id="cake-options-panel" class="p-5 rounded-2xl bg-white border border-pastel/90 space-y-4">
               <div class="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label for="cakeFlavor" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Cake Flavor (Base + Cream) *</label>
+                  <label for="cakeFlavor" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Cake Flavor *</label>
                   <select id="cakeFlavor" class="w-full px-4 py-3 rounded-2xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40"></select>
                 </div>
                 <div>
                   <label for="cakeWeight" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Cake Weight *</label>
                   <select id="cakeWeight" class="w-full px-4 py-3 rounded-2xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40">
-                    <option value="1" data-label="500g">500g (1× base rate)</option>
-                    <option value="2" data-label="1 kg" selected>1 kg (2× base rate)</option>
-                    <option value="3" data-label="1.5 kg">1.5 kg (3× base rate)</option>
-                    <option value="4" data-label="2 kg">2 kg (4× base rate)</option>
-                    <option value="5" data-label="2.5 kg">2.5 kg (5× base rate)</option>
-                    <option value="6" data-label="3 kg+">3 kg+ (6×+ base rate)</option>
+                    <option value="1" data-label="500g">500g</option>
+                    <option value="2" data-label="1 kg" selected>1 kg</option>
+                    <option value="3" data-label="1.5 kg">1.5 kg</option>
+                    <option value="4" data-label="2 kg">2 kg</option>
+                    <option value="5" data-label="2.5 kg">2.5 kg</option>
+                    <option value="6" data-label="3 kg+">3 kg+</option>
                   </select>
-                </div>
-              </div>
-
-              <div>
-                <span class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-2">Design Elements (Priced on Top of Base)</span>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-blush border border-pastel/80 cursor-pointer hover:bg-pastel/30">
-                    <input type="checkbox" class="design-addon accent-berry" value="Cream Finish Only" checked />
-                    <span>Cream Finish</span>
-                  </label>
-                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-blush border border-pastel/80 cursor-pointer hover:bg-pastel/30">
-                    <input type="checkbox" class="design-addon accent-berry" value="Custom Fondant Art" />
-                    <span>Fondant Art</span>
-                  </label>
-                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-blush border border-pastel/80 cursor-pointer hover:bg-pastel/30">
-                    <input type="checkbox" class="design-addon accent-berry" value="Glossy-Paper Edible Printout" />
-                    <span>Glossy Printout</span>
-                  </label>
-                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-blush border border-pastel/80 cursor-pointer hover:bg-pastel/30">
-                    <input type="checkbox" class="design-addon accent-berry" value="Custom Toppers / Flowers" />
-                    <span>Toppers / Decor</span>
-                  </label>
                 </div>
               </div>
 
               <div class="p-3.5 rounded-xl bg-[#FCE9EE] border border-pastel flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-berry">Estimated Base Total (Cake + Cream)</p>
-                  <p id="cake-estimate-sub" class="text-[11px] text-charcoallight">1 kg Chocolate Truffle (₹625 × 2) • Design add-ons quoted separately</p>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-berry">Estimated Base Total</p>
+                  <p id="cake-estimate-sub" class="text-[11px] text-charcoallight">1 kg Chocolate Truffle</p>
                 </div>
                 <p id="cake-estimate-price" class="font-display text-2xl font-bold text-charcoal">₹1,250</p>
               </div>
@@ -974,7 +929,7 @@
       settings: {
         businessName: 'BakeHouse by Ruby',
         tagline: 'Custom cakes, swirled cupcakes in boxes of 4 & 6, dipped cakepops, and warm muffins — baked fresh to order with pastel charm.',
-        announcement: '✨ Custom cakes priced per 500g (base + cream) • Cupcakes available in boxes of 4 & 6!',
+        announcement: '✨ Custom cakes priced per 500g • Cupcakes available in boxes of 4 & 6!',
         showAnnouncement: true,
         leadTime: 'Please place custom orders at least 48–72 hours in advance.',
         currency: '₹',
@@ -1226,7 +1181,7 @@
     }
 
     function renderLogos() {
-      const svg = getLogoSVG(state.stickerVariant);
+      const svg = getLogoSVG('classic');
       const navLogo = document.getElementById('nav-logo-container');
       const heroLogo = document.getElementById('hero-logo-container');
       const footerLogo = document.getElementById('footer-logo-container');
@@ -1235,7 +1190,6 @@
       if (heroLogo) heroLogo.innerHTML = svg;
       if (footerLogo) footerLogo.innerHTML = getLogoSVG('pastel');
       if (dashLogo) dashLogo.innerHTML = getLogoSVG('pastel');
-      updateStickerUI(state.stickerVariant);
     }
 
     function updateStickerUI(variant) {
@@ -1308,7 +1262,7 @@
         const grad = CATEGORY_GRADIENTS[item.category] || 'from-[#FDE2E8] to-[#FDFBF7]';
         const isCake = item.category === 'Custom Cakes' && item.scalesWithWeight !== false;
         const displayPrice = isCake ? Number(item.price) * weightMultiplier : Number(item.price);
-        const displayUnit = isCake ? `for ${weightLabel} (base + cream)` : (item.unit || '');
+        const displayUnit = isCake ? `for ${weightLabel}` : (item.unit || '');
         const prefix = item.pricePrefix || '';
 
         return `
@@ -1587,7 +1541,8 @@
         closeAuthModal();
         openDashboard();
         showToast('Welcome back to Owner Studio!');
-      }).catch(() => {
+      }).catch((err) => {
+        authError.textContent = 'Login failed: ' + err.code;
         authError.classList.remove('hidden');
         authModalCard.classList.remove('animate-shake');
         void authModalCard.offsetWidth;
@@ -1776,18 +1731,6 @@
 
     document.getElementById('order-status-filter').addEventListener('change', renderDashboardOrders);
 
-    // Sticker Toggle Events
-    document.getElementById('toggle-classic').addEventListener('click', () => {
-      state.stickerVariant = 'classic';
-      saveState();
-      updateStickerUI('classic');
-    });
-    document.getElementById('toggle-pastel').addEventListener('click', () => {
-      state.stickerVariant = 'pastel';
-      saveState();
-      updateStickerUI('pastel');
-    });
-
     // Mobile Menu
     const mobileMenu = document.getElementById('mobile-menu');
     document.getElementById('mobile-menu-btn').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
@@ -1817,7 +1760,7 @@
       const cur = state.settings.currency;
       const total = rate * mult;
       document.getElementById('cake-estimate-price').textContent = `${cur}${total.toLocaleString()}`;
-      document.getElementById('cake-estimate-sub').textContent = `${wLabel} ${name} (${cur}${rate} × ${mult}) • Fondant, printouts & custom art quoted separately`;
+      document.getElementById('cake-estimate-sub').textContent = `${wLabel} ${name} • Fondant, printouts & custom art quoted separately`;
     }
 
     function updateCupcakeEstimate() {
@@ -1869,7 +1812,6 @@
     document.getElementById('order-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const cat = document.getElementById('treatType').value;
-      const fulfillment = document.getElementById('fulfillmentType').value;
       const rawNotes = document.getElementById('notes').value.trim();
       let servingsSummary = '';
       let computedDetails = '';
@@ -1880,19 +1822,18 @@
         const fName = fSel.options[fSel.selectedIndex]?.getAttribute('data-name') || 'Custom Cake';
         const wLabel = wSel.options[wSel.selectedIndex]?.getAttribute('data-label') || '1 kg';
         const estPrice = document.getElementById('cake-estimate-price').textContent;
-        const addons = [...document.querySelectorAll('.design-addon:checked')].map(cb => cb.value);
         servingsSummary = `${wLabel} • ${fName}`;
-        computedDetails = `Est. Base (Cake+Cream): ${estPrice} | Add-ons: ${addons.length ? addons.join(', ') : 'None'} | ${fulfillment}`;
+        computedDetails = `Estimated base: ${estPrice}`;
       } else if (cat === 'Cupcakes') {
         const fName = document.getElementById('cupcakeFlavor').value;
         const bSel = document.getElementById('cupcakeBoxCombo');
         const bLabel = bSel.options[bSel.selectedIndex]?.getAttribute('data-label') || 'Box of 6';
         const estPrice = document.getElementById('cupcake-estimate-price').textContent;
         servingsSummary = `${bLabel} • ${fName}`;
-        computedDetails = `Est. Starting: ${estPrice} | ${fulfillment}`;
+        computedDetails = `Estimated starting: ${estPrice}`;
       } else {
         servingsSummary = document.getElementById('servings').value.trim() || 'Custom Quantity';
-        computedDetails = fulfillment;
+        computedDetails = '';
       }
 
       const fullNotes = [computedDetails, rawNotes].filter(Boolean).join(' — ');
