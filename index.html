@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BakeHouse by Ruby | Custom Cakes, Cupcakes, Cakepops & Muffins</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display, Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: '#FFF7F8',
+            cream: '#FDFBF7',
+            pastel: '#F6C6D0',
+            roseaccent: '#F2A6B8',
+            berry: '#C95D75',
+            berrydark: '#B04A61',
+            charcoal: '#383838',
+            charcoallight: '#575354',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(201, 93, 117, 0.18)',
+            card: '0 8px 24px -8px rgba(56, 56, 56, 0.08)',
+            badge: '0 18px 45px -12px rgba(56, 56, 56, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FFF7F8;
+      color: #383838;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(7px) rotate(2deg); }
+    }
+    .animate-float { animation: floatSlow 6s ease-in-out infinite; }
+    .animate-float-reverse { animation: floatReverse 7s ease-in-out infinite; }
+
+    .bg-polka {
+      background-image: radial-gradient(#F2A6B8 1.15px, transparent 1.15px);
+      background-size: 26px 26px;
+    }
+
+    .logo-badge svg,
+    .logo-badge circle,
+    .logo-badge path,
+    .logo-badge rect,
+    .logo-badge text {
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-enter {
+      animation: modalFadeIn 0.22s ease-out forwards;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes modalShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: modalShake 0.35s ease-in-out;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FFF7F8; }
+    ::-webkit-scrollbar-thumb { background: #F2A6B8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C95D75; }
+  </style>
+</head>
+<body class="antialiased selection:bg-pastel selection:text-charcoal overflow-x-hidden">
+
+  <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =================================================================== -->
+  <!-- VIEW 1: CUSTOMER STOREFRONT                                         -->
+  <!-- =================================================================== -->
+  <div id="storefront-view" class="min-h-screen flex flex-col">
+
+    <!-- Editable Top Announcement Banner -->
+    <div id="announcement-bar" class="bg-charcoal text-cream text-xs sm:text-sm py-2.5 px-4 text-center font-medium tracking-wide border-b border-roseaccent/40">
+      <span id="store-announcement-text">✨ Now taking custom cake & cupcake bookings for the weekend!</span>
+    </div>
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-blush/90 border-b border-pastel/60 transition-all">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+          <!-- Brand Logo + Name -->
+          <a href="#home" class="flex items-center gap-3 group focus:outline-none">
+            <div class="w-12 h-12 flex-shrink-0 transition-transform duration-300 group-hover:scale-105" id="nav-logo-container"></div>
+            <div class="leading-tight">
+              <span id="nav-business-name" class="block font-display text-lg sm:text-xl font-semibold tracking-wider text-charcoal">BAKEHOUSE</span>
+              <span id="nav-business-sub" class="block text-[11px] font-semibold tracking-[0.22em] text-berry uppercase">by Ruby</span>
+            </div>
+          </a>
+
+          <!-- Desktop Nav Links -->
+          <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-charcoallight">
+            <a href="#menu" class="hover:text-berry transition-colors">Menu</a>
+            <a href="#how-to-order" class="hover:text-berry transition-colors">How to Order</a>
+            <a href="#custom-order" class="hover:text-berry transition-colors">Custom Inquiry</a>
+            <a href="#about" class="hover:text-berry transition-colors">About</a>
+          </nav>
+
+          <!-- Right Actions -->
+          <div class="flex items-center gap-2.5">
+            <a href="#custom-order"
+              class="hidden sm:inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-berry text-white text-sm font-semibold shadow-soft hover:bg-berrydark hover:-translate-y-0.5 transition-all">
+              <span>Order Now</span>
+            </a>
+
+            <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-xl text-charcoal hover:bg-pastel/40 transition-colors">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden pb-5 pt-2 border-t border-pastel/50 space-y-1.5">
+          <a href="#menu" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-pastel/40">Menu</a>
+          <a href="#how-to-order" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-pastel/40">How to Order</a>
+          <a href="#custom-order" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-pastel/40">Custom Inquiry</a>
+          <a href="#about" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-pastel/40">About</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="relative overflow-hidden bg-gradient-to-b from-[#FCE9EE] via-blush to-cream pt-12 pb-20 lg:pt-20 lg:pb-24">
+      <div class="absolute inset-0 bg-polka opacity-25 pointer-events-none"></div>
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-pastel/50 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-roseaccent/30 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-12 items-center">
+          <!-- Left Copy -->
+          <div class="lg:col-span-6 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 border border-pastel shadow-sm mb-6">
+              <span class="w-2 h-2 rounded-full bg-berry"></span>
+              <span id="store-hero-location" class="text-xs font-semibold tracking-wider uppercase text-berry">Baked Fresh to Order</span>
+            </div>
+
+            <h1 id="store-hero-headline" class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-charcoal leading-[1.12] tracking-tight mb-6">
+              Handcrafted Sweet Moments, <span class="italic text-berry font-serif font-semibold">Baked Fresh Daily</span>
+            </h1>
+
+            <p id="store-hero-tagline" class="text-base sm:text-lg text-charcoallight leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
+              Custom cakes, swirled cupcakes, dipped cakepops, and pillowy muffins — crafted with love, premium ingredients, and pastel charm for every celebration.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+              <a href="#menu" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-charcoal text-cream font-semibold text-sm shadow-card hover:bg-berry hover:-translate-y-0.5 transition-all">
+                <span>Explore Menu</span>
+              </a>
+              <a href="#custom-order" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-berry text-white font-semibold text-sm shadow-soft hover:bg-berrydark hover:-translate-y-0.5 transition-all">
+                <span>Request Custom Order</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+              </a>
+            </div>
+
+            <!-- Live Lead Time Pill -->
+            <div class="mt-8 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/80 border border-pastel/80 text-xs text-charcoallight shadow-sm">
+              <span class="text-berry text-sm">⏰</span>
+              <span id="store-lead-time-hero">Please place custom orders at least 48–72 hours in advance.</span>
+            </div>
+          </div>
+
+          <!-- Right Visual: Circular Logo Badge + Sticker Toggle -->
+          <div class="lg:col-span-6 flex flex-col items-center">
+            <div class="relative w-full max-w-md flex flex-col items-center">
+              <!-- Floating Pills -->
+              <div class="hidden sm:flex items-center gap-2.5 bg-white/95 backdrop-blur px-4 py-2.5 rounded-2xl shadow-card border border-pastel/60 absolute -left-4 top-8 z-20 animate-float">
+                <span class="text-2xl">🧁</span>
+                <div class="text-left">
+                  <p class="text-xs font-bold text-charcoal">Swirled Cupcakes</p>
+                  <p class="text-[11px] text-berry font-medium">Custom Box Sets</p>
+                </div>
+              </div>
+
+              <div class="hidden sm:flex items-center gap-2.5 bg-white/95 backdrop-blur px-4 py-2.5 rounded-2xl shadow-card border border-pastel/60 absolute -right-4 bottom-24 z-20 animate-float-reverse">
+                <span class="text-2xl">🍭</span>
+                <div class="text-left">
+                  <p class="text-xs font-bold text-charcoal">Dipped Cakepops</p>
+                  <p class="text-[11px] text-berry font-medium">Party Favorites</p>
+                </div>
+              </div>
+
+              <!-- Circular Logo Badge -->
+              <div class="relative p-6 sm:p-8 rounded-full bg-white/75 backdrop-blur-sm border-2 border-pastel shadow-badge">
+                <div id="hero-logo-container" class="w-60 h-60 sm:w-72 sm:h-72 logo-badge"></div>
+              </div>
+
+              <!-- Sticker Style Toggle -->
+              <div class="mt-6 bg-white/90 backdrop-blur border border-pastel/80 rounded-2xl p-2 shadow-sm flex flex-col items-center gap-2">
+                <div class="flex items-center gap-1.5">
+                  <button id="toggle-classic" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition-all bg-charcoal text-cream shadow-sm">
+                    Classic Sticker
+                  </button>
+                  <button id="toggle-pastel" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition-all text-charcoal hover:bg-pastel/40">
+                    Pastel Pink Sticker
+                  </button>
+                </div>
+                <p id="sticker-note" class="text-[11px] text-charcoallight px-2 text-center">
+                  Signature charcoal &amp; warm cream sticker on our boxes!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU SECTION -->
+    <section id="menu" class="py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold tracking-[0.22em] uppercase text-berry">Our Menu</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-charcoal mt-2 mb-3">Baked With Love, Made to Customize</h2>
+          <p class="text-sm sm:text-base text-charcoallight">
+            Freshly baked to order.
+          </p>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mb-8" id="menu-tabs">
+          <button data-filter="all" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold bg-charcoal text-cream shadow-sm transition-all">All</button>
+          <button data-filter="Custom Cakes" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold bg-blush text-charcoal border border-pastel hover:bg-pastel/50 transition-all">Custom Cakes</button>
+          <button data-filter="Cupcakes" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold bg-blush text-charcoal border border-pastel hover:bg-pastel/50 transition-all">Cupcakes</button>
+          <button data-filter="Cakepops" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold bg-blush text-charcoal border border-pastel hover:bg-pastel/50 transition-all">Cakepops</button>
+          <button data-filter="Muffins" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold bg-blush text-charcoal border border-pastel hover:bg-pastel/50 transition-all">Muffins</button>
+        </div>
+
+        <!-- Interactive Cake Weight Scale & Pricing Rules Callout -->
+        <div id="menu-pricing-banner" class="max-w-4xl mx-auto mb-10 bg-blush rounded-3xl border border-pastel/80 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-pastel/60">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-berry">Cake Weight Price Estimator</span>
+              <p class="text-xs sm:text-sm text-charcoal font-medium mt-0.5">Preview base cake + cream rates across weights (scales proportionally):</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5" id="weight-scale-pills">
+              <button type="button" data-mult="1" data-label="500g" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-charcoal text-cream shadow-sm transition-all">500g (Base)</button>
+              <button type="button" data-mult="2" data-label="1 kg" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-charcoal border border-pastel hover:bg-pastel/40 transition-all">1 kg (2×)</button>
+              <button type="button" data-mult="3" data-label="1.5 kg" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-charcoal border border-pastel hover:bg-pastel/40 transition-all">1.5 kg (3×)</button>
+              <button type="button" data-mult="4" data-label="2 kg" class="weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-charcoal border border-pastel hover:bg-pastel/40 transition-all">2 kg+ (4×)</button>
+            </div>
+          </div>
+          <div class="pt-4 grid sm:grid-cols-2 gap-3 text-xs text-charcoallight leading-relaxed">
+            <p class="flex items-start gap-2">
+              <span class="text-berry font-bold mt-0.5">🎂</span>
+              <span><strong class="text-charcoal">Custom Cakes:</strong> Listed rates are for <strong>cake base + cream</strong>. Fondant art, intricate piping, glossy-paper printouts, and custom toppers are quoted on top based on design.</span>
+            </p>
+            <p class="flex items-start gap-2">
+              <span class="text-berry font-bold mt-0.5">🧁</span>
+              <span><strong class="text-charcoal">Cupcake Boxes:</strong> Packed in <strong>boxes of 4 &amp; 6</strong> (order any quantity via combos of 4-packs &amp; 6-packs). Starting rates vary with cream &amp; fondant work.</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Dynamic Menu Grid -->
+        <div id="menu-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+      </div>
+    </section>
+
+    <!-- HOW TO ORDER -->
+    <section id="how-to-order" class="py-20 bg-cream border-y border-pastel/50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <span class="text-xs font-bold tracking-[0.22em] uppercase text-berry">Simple Process</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-charcoal mt-2 mb-3">How to Order</h2>
+          <p id="store-lead-time-section" class="text-sm sm:text-base text-charcoallight">
+            Please place custom orders at least 48–72 hours in advance.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-7">
+          <div class="bg-white rounded-3xl p-8 border border-pastel/70 shadow-card text-center">
+            <div class="w-12 h-12 rounded-2xl bg-pastel/50 text-berry font-display text-xl font-bold flex items-center justify-center mx-auto mb-5">01</div>
+            <h3 class="font-display text-xl font-bold text-charcoal mb-2">Choose Your Treats</h3>
+            <p class="text-sm text-charcoallight leading-relaxed">Browse our custom cakes, cupcakes, cakepops, and muffins and pick your favorite flavors.</p>
+          </div>
+          <div class="bg-white rounded-3xl p-8 border border-pastel/70 shadow-card text-center">
+            <div class="w-12 h-12 rounded-2xl bg-pastel/50 text-berry font-display text-xl font-bold flex items-center justify-center mx-auto mb-5">02</div>
+            <h3 class="font-display text-xl font-bold text-charcoal mb-2">Send Your Inquiry</h3>
+            <p class="text-sm text-charcoallight leading-relaxed">Share your event date, serving count, color palette, and design notes using the form below.</p>
+          </div>
+          <div class="bg-white rounded-3xl p-8 border border-pastel/70 shadow-card text-center">
+            <div class="w-12 h-12 rounded-2xl bg-pastel/50 text-berry font-display text-xl font-bold flex items-center justify-center mx-auto mb-5">03</div>
+            <h3 class="font-display text-xl font-bold text-charcoal mb-2">Baked &amp; Boxed Fresh</h3>
+            <p class="text-sm text-charcoallight leading-relaxed">We confirm your quote, bake everything fresh, and seal your box with our signature BakeHouse sticker!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOM ORDER INQUIRY FORM -->
+    <section id="custom-order" class="py-20 bg-white relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-72 h-72 bg-pastel/25 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-blush rounded-[2rem] border border-pastel/80 shadow-soft p-6 sm:p-10 md:p-12">
+          <div class="text-center mb-10">
+            <span class="inline-block px-4 py-1 rounded-full bg-white text-berry text-xs font-bold tracking-widest uppercase border border-pastel mb-3">Custom Order Inquiry</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-charcoal mb-3">Let’s Bake Something Special</h2>
+            <p class="text-sm sm:text-base text-charcoallight max-w-lg mx-auto">
+              Fill in the details below and send them to us on WhatsApp.
+            </p>
+          </div>
+
+          <form id="order-form" class="space-y-5">
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label for="customerName" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Your Name *</label>
+                <input type="text" id="customerName" required placeholder="e.g., Ananya Reddy"
+                  class="w-full px-4 py-3 rounded-2xl bg-white border border-pastel/90 text-sm focus:outline-none focus:ring-2 focus:ring-berry/40 focus:border-berry" />
+              </div>
+              <div>
+                <label for="customerPhone" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Phone / WhatsApp *</label>
+                <input type="tel" id="customerPhone" required placeholder="e.g., +91 98765 43210"
+                  class="w-full px-4 py-3 rounded-2xl bg-white border border-pastel/90 text-sm focus:outline-none focus:ring-2 focus:ring-berry/40 focus:border-berry" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-5">
+              <div>
+                <label for="customerEmail" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Email Address</label>
+                <input type="email" id="customerEmail" placeholder="e.g., ananya@example.com"
+                  class="w-full px-4 py-3 rounded-2xl bg-white border border-pastel/90 text-sm focus:outline-none focus:ring-2 focus:ring-berry/40 focus:border-berry" />
+              </div>
+              <div>
+                <label for="eventDate" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Event Date *</label>
+                <input type="date" id="eventDate" required
+                  class="w-full px-4 py-3 rounded-2xl bg-white border border-pastel/90 text-sm focus:outline-none focus:ring-2 focus:ring-berry/40 focus:border-berry" />
+              </div>
+              <div>
+                <label for="fulfillmentType" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Pickup / Delivery *</label>
+                <select id="fulfillmentType" required
+                  class="w-full px-4 py-3 rounded-2xl bg-white border border-pastel/90 text-sm focus:outline-none focus:ring-2 focus:ring-berry/40 focus:border-berry">
+                  <option value="Studio Pickup (Nallagandla)">Studio Pickup (Nallagandla)</option>
+                  <option value="Local Delivery">Local Delivery</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label for="treatType" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Category *</label>
+                <select id="treatType" required
+                  class="w-full px-4 py-3 rounded-2xl bg-white border border-pastel/90 text-sm focus:outline-none focus:ring-2 focus:ring-berry/40 focus:border-berry">
+                  <option value="Custom Cakes">Custom Cake</option>
+                  <option value="Cupcakes">Cupcakes (Boxes of 4 / 6)</option>
+                  <option value="Cakepops">Cakepops</option>
+                  <option value="Muffins">Muffins</option>
+                  <option value="Dessert Box Combo">Dessert Box Combo</option>
+                </select>
+              </div>
+              <div id="generic-servings-wrap" class="hidden">
+                <label for="servings" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Quantity / Pack Size *</label>
+                <input type="text" id="servings" placeholder="e.g., 12 Cakepops / Box of 6 Muffins"
+                  class="w-full px-4 py-3 rounded-2xl bg-white border border-pastel/90 text-sm focus:outline-none focus:ring-2 focus:ring-berry/40 focus:border-berry" />
+              </div>
+            </div>
+
+            <!-- DYNAMIC SECTION: CUSTOM CAKE OPTIONS -->
+            <div id="cake-options-panel" class="p-5 rounded-2xl bg-white border border-pastel/90 space-y-4">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="cakeFlavor" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Cake Flavor (Base + Cream) *</label>
+                  <select id="cakeFlavor" class="w-full px-4 py-3 rounded-2xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40"></select>
+                </div>
+                <div>
+                  <label for="cakeWeight" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Cake Weight *</label>
+                  <select id="cakeWeight" class="w-full px-4 py-3 rounded-2xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40">
+                    <option value="1" data-label="500g">500g (1× base rate)</option>
+                    <option value="2" data-label="1 kg" selected>1 kg (2× base rate)</option>
+                    <option value="3" data-label="1.5 kg">1.5 kg (3× base rate)</option>
+                    <option value="4" data-label="2 kg">2 kg (4× base rate)</option>
+                    <option value="5" data-label="2.5 kg">2.5 kg (5× base rate)</option>
+                    <option value="6" data-label="3 kg+">3 kg+ (6×+ base rate)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-2">Design Elements (Priced on Top of Base)</span>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-blush border border-pastel/80 cursor-pointer hover:bg-pastel/30">
+                    <input type="checkbox" class="design-addon accent-berry" value="Cream Finish Only" checked />
+                    <span>Cream Finish</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-blush border border-pastel/80 cursor-pointer hover:bg-pastel/30">
+                    <input type="checkbox" class="design-addon accent-berry" value="Custom Fondant Art" />
+                    <span>Fondant Art</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-blush border border-pastel/80 cursor-pointer hover:bg-pastel/30">
+                    <input type="checkbox" class="design-addon accent-berry" value="Glossy-Paper Edible Printout" />
+                    <span>Glossy Printout</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-blush border border-pastel/80 cursor-pointer hover:bg-pastel/30">
+                    <input type="checkbox" class="design-addon accent-berry" value="Custom Toppers / Flowers" />
+                    <span>Toppers / Decor</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-[#FCE9EE] border border-pastel flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-berry">Estimated Base Total (Cake + Cream)</p>
+                  <p id="cake-estimate-sub" class="text-[11px] text-charcoallight">1 kg Chocolate Truffle (₹625 × 2) • Design add-ons quoted separately</p>
+                </div>
+                <p id="cake-estimate-price" class="font-display text-2xl font-bold text-charcoal">₹1,250</p>
+              </div>
+            </div>
+
+            <!-- DYNAMIC SECTION: CUPCAKE BOX OPTIONS -->
+            <div id="cupcake-options-panel" class="hidden p-5 rounded-2xl bg-white border border-pastel/90 space-y-4">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="cupcakeFlavor" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Cupcake Flavor *</label>
+                  <select id="cupcakeFlavor" class="w-full px-4 py-3 rounded-2xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40">
+                    <option value="Vanilla" data-rate="55">Vanilla (Starting ₹55 / pc)</option>
+                    <option value="Chocolate" data-rate="60">Chocolate (Starting ₹60 / pc)</option>
+                    <option value="Assorted (Vanilla & Chocolate)" data-rate="58">Assorted Vanilla &amp; Chocolate (From ₹55–₹60 / pc)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cupcakeBoxCombo" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Box Combo (4-Pack &amp; 6-Pack) *</label>
+                  <select id="cupcakeBoxCombo" class="w-full px-4 py-3 rounded-2xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40">
+                    <option value="4" data-label="1 × Box of 4 (4 pcs)">1 × Box of 4 (4 pcs)</option>
+                    <option value="6" data-label="1 × Box of 6 (6 pcs)" selected>1 × Box of 6 (6 pcs)</option>
+                    <option value="8" data-label="2 × Box of 4 (8 pcs)">2 × Box of 4 (8 pcs)</option>
+                    <option value="10" data-label="Box of 4 + Box of 6 (10 pcs)">Box of 4 + Box of 6 (10 pcs)</option>
+                    <option value="12" data-label="2 × Box of 6 (12 pcs)">2 × Box of 6 (12 pcs)</option>
+                    <option value="16" data-label="Box of 4 + 2 × Box of 6 (16 pcs)">Box of 4 + 2 × Box of 6 (16 pcs)</option>
+                    <option value="18" data-label="3 × Box of 6 (18 pcs)">3 × Box of 6 (18 pcs)</option>
+                    <option value="24" data-label="4 × Box of 6 (24 pcs)">4 × Box of 6 (24 pcs)</option>
+                    <option value="custom" data-label="Custom Box Combo (specify in notes)">Custom Combo of 4s &amp; 6s (specify below)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-[#FCE9EE] border border-pastel flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-berry">Estimated Starting Total</p>
+                  <p id="cupcake-estimate-sub" class="text-[11px] text-charcoallight">1 × Box of 6 (6 pcs) • Final price varies with cream &amp; fondant design</p>
+                </div>
+                <p id="cupcake-estimate-price" class="font-display text-2xl font-bold text-charcoal">From ₹330</p>
+              </div>
+            </div>
+
+            <div>
+              <label for="notes" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Theme, Cake Message &amp; Design Notes</label>
+              <textarea id="notes" rows="4" placeholder="Tell us your theme colors, cake message, fondant figures, glossy printout idea, or eggless preference..."
+                class="w-full px-4 py-3 rounded-2xl bg-white border border-pastel/90 text-sm focus:outline-none focus:ring-2 focus:ring-berry/40 focus:border-berry resize-none"></textarea>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <p class="text-xs text-charcoallight flex items-center gap-1.5">
+                <span class="text-berry">♥</span>
+                <span id="store-lead-time-form">Please place custom orders at least 48–72 hours in advance.</span>
+              </p>
+              <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-berry text-white font-semibold text-sm shadow-soft hover:bg-berrydark hover:-translate-y-0.5 transition-all">
+                <span>Submit Inquiry</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT & FOOTER -->
+    <footer id="about" class="bg-charcoal text-cream pt-16 pb-10 border-t-4 border-roseaccent mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid md:grid-cols-3 gap-10 pb-12 border-b border-white/10">
+          <!-- Brand -->
+          <div class="flex flex-col items-center md:items-start text-center md:text-left">
+            <div class="w-20 h-20 mb-4" id="footer-logo-container"></div>
+            <p id="footer-business-name" class="font-display text-xl font-semibold tracking-wider text-cream">BakeHouse by Ruby</p>
+            <p id="footer-location" class="text-xs text-pastel mt-1 font-medium">Nallagandla, Hyderabad</p>
+            <p class="text-sm text-cream/75 mt-2 max-w-xs">
+              Handcrafted custom cakes, cupcakes, cakepops, and muffins baked fresh with pastel charm.
+            </p>
+          </div>
+
+          <!-- Contact -->
+          <div class="text-center md:text-left">
+            <h4 class="font-display text-lg font-semibold text-pastel mb-4">Contact &amp; Orders</h4>
+            <ul class="space-y-2.5 text-sm text-cream/80">
+              <li>📞 <span id="footer-phone">+91 98765 43210</span></li>
+              <li>✉️ <span id="footer-email">hello@bakehousebyruby.com</span></li>
+              <li>📸 Instagram: <span id="footer-instagram" class="text-pastel font-medium">@bakehousebyruby</span></li>
+            </ul>
+          </div>
+
+          <!-- Quick Links -->
+          <div class="text-center md:text-left">
+            <h4 class="font-display text-lg font-semibold text-pastel mb-4">Quick Links</h4>
+            <div class="flex flex-col items-center md:items-start gap-2 text-sm text-cream/80">
+              <a href="#menu" class="hover:text-pastel transition-colors">Our Menu</a>
+              <a href="#how-to-order" class="hover:text-pastel transition-colors">How to Order</a>
+              <a href="#custom-order" class="hover:text-pastel transition-colors">Request Custom Order</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/60">
+          <p>&copy; <span id="year"></span> <span id="footer-copy-name">BakeHouse by Ruby</span>. All rights reserved.</p>
+          <div class="flex items-center gap-3">
+            <p>All handcrafted with pastel charm.</p>
+            <button id="footer-settings-icon" type="button" title="Owner Settings" aria-label="Owner Settings"
+              class="p-1.5 rounded-full text-cream/30 hover:text-pastel hover:bg-white/10 transition-all duration-200 focus:outline-none">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- VIEW 2: OWNER ADMIN DASHBOARD                                       -->
+  <!-- =================================================================== -->
+  <div id="dashboard-view" class="hidden min-h-screen bg-[#F7F1F2] flex flex-col lg:flex-row">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full lg:w-64 bg-charcoal text-cream flex flex-col justify-between flex-shrink-0 border-b lg:border-b-0 lg:border-r border-white/10">
+      <div>
+        <!-- Brand Header -->
+        <div class="p-5 border-b border-white/10 flex items-center justify-between lg:justify-start gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 flex-shrink-0" id="dash-logo-container"></div>
+            <div class="leading-tight">
+              <p class="font-display text-sm font-semibold tracking-wider text-cream">BakeHouse</p>
+              <p class="text-[10px] font-semibold tracking-widest text-pastel uppercase">Owner Studio</p>
+            </div>
+          </div>
+          <button id="back-to-store-mobile" class="lg:hidden px-3 py-1.5 rounded-full bg-berry text-white text-xs font-semibold">
+            Lock &amp; Exit
+          </button>
+        </div>
+
+        <!-- Nav Tabs -->
+        <nav class="p-3 flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible">
+          <button data-tab="settings" class="dash-tab active flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-berry text-white transition-all">
+            <span>⚙️</span><span>Storefront Settings</span>
+          </button>
+          <button data-tab="menu-mgr" class="dash-tab flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-cream/80 hover:bg-white/10 transition-all">
+            <span>🧁</span><span>Menu &amp; Prices</span>
+          </button>
+          <button data-tab="orders" style="display:none" class="dash-tab flex items-center justify-between gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-cream/80 hover:bg-white/10 transition-all">
+            <span class="flex items-center gap-2.5"><span>📋</span><span>Orders &amp; Inquiries</span></span>
+            <span id="dash-new-orders-badge" class="px-2 py-0.5 rounded-full bg-pastel text-charcoal text-[10px] font-bold">0</span>
+          </button>
+          <button data-tab="backup" class="dash-tab flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-cream/80 hover:bg-white/10 transition-all">
+            <span>💾</span><span>Backup &amp; Reset</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Return Button (Desktop) -->
+      <div class="hidden lg:block p-4 border-t border-white/10">
+        <button id="back-to-store-btn" type="button"
+          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-berry text-cream text-sm font-semibold transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Lock &amp; Exit to Storefront</span>
+        </button>
+        <p class="text-[10px] text-cream/50 text-center mt-2">Saved online</p>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content Area -->
+    <main class="flex-1 p-5 sm:p-8 lg:p-10 max-w-6xl w-full mx-auto">
+
+      <!-- TAB 1: STOREFRONT SETTINGS -->
+      <section id="tab-settings" class="dash-panel space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-charcoal">Storefront Settings</h1>
+            <p class="text-sm text-charcoallight mt-1">Edit your business details, announcement bar, currency, and contact info live.</p>
+          </div>
+          <button id="save-settings-btn" type="button"
+            class="px-6 py-2.5 rounded-full bg-berry text-white text-sm font-semibold shadow-soft hover:bg-berrydark transition-all">
+            Save Changes
+          </button>
+        </div>
+
+        <form id="settings-form" class="bg-white rounded-3xl border border-pastel/70 shadow-card p-6 sm:p-8 space-y-6">
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Business Name</label>
+              <input type="text" id="set-businessName" class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Currency Symbol</label>
+              <select id="set-currency" class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40">
+                <option value="₹">₹ (Indian Rupee - INR)</option>
+                <option value="$">$ (US Dollar - USD)</option>
+                <option value="£">£ (British Pound - GBP)</option>
+                <option value="€">€ (Euro - EUR)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Hero Tagline</label>
+            <textarea id="set-tagline" rows="2" class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40"></textarea>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cream border border-pastel/70 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold uppercase tracking-wider text-charcoal">Announcement Banner</label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="set-showAnnouncement" class="w-4 h-4 accent-berry rounded" />
+                <span class="text-xs font-medium text-charcoallight">Show banner on site</span>
+              </label>
+            </div>
+            <input type="text" id="set-announcement" class="w-full px-4 py-2.5 rounded-xl bg-white border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Lead Time Notice</label>
+            <input type="text" id="set-leadTime" class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-5 pt-2 border-t border-pastel/50">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Phone / WhatsApp Number</label>
+              <input type="text" id="set-phone" class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+              <p class="text-[11px] text-charcoallight mt-1">Used for the 1-click "Send on WhatsApp" button (include country code, e.g., +91).</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Email Address</label>
+              <input type="email" id="set-email" class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Instagram Handle</label>
+              <input type="text" id="set-instagram" class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Location / Service Area</label>
+              <input type="text" id="set-location" class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+            </div>
+          </div>
+        </form>
+
+        <!-- Security / Change Password Card -->
+        <div style="display:none" class="bg-white rounded-3xl border border-pastel/70 shadow-card p-6 sm:p-8 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-xl font-bold text-charcoal">Dashboard Security</h2>
+              <p class="text-xs text-charcoallight mt-0.5">Change the password required to unlock this Owner Dashboard. Default is <code class="px-1.5 py-0.5 rounded bg-blush text-berry font-semibold">ruby2026</code>.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel/40 text-berry text-[11px] font-bold self-start sm:self-auto">
+              🔒 Password Protected
+            </span>
+          </div>
+
+          <form id="change-password-form" class="grid sm:grid-cols-3 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Current Password</label>
+              <input type="password" id="pwd-current" required placeholder="Current password"
+                class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">New Password</label>
+              <input type="password" id="pwd-new" required minlength="4" placeholder="At least 4 chars"
+                class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Confirm New</label>
+              <input type="password" id="pwd-confirm" required minlength="4" placeholder="Repeat new password"
+                class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+            </div>
+            <div class="sm:col-span-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <p id="pwd-feedback" class="text-xs font-medium min-h-[1rem]"></p>
+              <button type="submit" class="px-6 py-2.5 rounded-full bg-charcoal text-cream text-xs sm:text-sm font-semibold hover:bg-berry transition-colors">
+                Update Password
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: MENU & PRICES -->
+      <section id="tab-menu-mgr" class="dash-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-charcoal">Menu &amp; Prices</h1>
+            <p class="text-sm text-charcoallight mt-1">Add new treats, update prices, toggle availability, or remove items.</p>
+          </div>
+          <button id="add-item-btn" type="button"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-berry text-white text-sm font-semibold shadow-soft hover:bg-berrydark transition-all">
+            <span>+ Add New Item</span>
+          </button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="flex flex-wrap gap-2" id="dash-menu-filters">
+          <button data-cat="all" class="dash-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-charcoal text-cream">All</button>
+          <button data-cat="Custom Cakes" class="dash-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white border border-pastel text-charcoal">Custom Cakes</button>
+          <button data-cat="Cupcakes" class="dash-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white border border-pastel text-charcoal">Cupcakes</button>
+          <button data-cat="Cakepops" class="dash-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white border border-pastel text-charcoal">Cakepops</button>
+          <button data-cat="Muffins" class="dash-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white border border-pastel text-charcoal">Muffins</button>
+        </div>
+
+        <!-- Items Table -->
+        <div class="bg-white rounded-3xl border border-pastel/70 shadow-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-blush border-b border-pastel/60 text-[11px] uppercase tracking-wider text-charcoallight">
+                <tr>
+                  <th class="px-5 py-3.5 font-bold">Item</th>
+                  <th class="px-5 py-3.5 font-bold">Category</th>
+                  <th class="px-5 py-3.5 font-bold">Price</th>
+                  <th class="px-5 py-3.5 font-bold">Status</th>
+                  <th class="px-5 py-3.5 font-bold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dash-menu-tbody" class="divide-y divide-pastel/40 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ORDERS & INQUIRIES -->
+      <section id="tab-orders" class="dash-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-charcoal">Orders &amp; Inquiries</h1>
+            <p class="text-sm text-charcoallight mt-1">Manage custom order requests submitted through your storefront.</p>
+          </div>
+          <select id="order-status-filter" class="px-4 py-2 rounded-full bg-white border border-pastel text-xs font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-berry/40">
+            <option value="all">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Archived">Archived</option>
+          </select>
+        </div>
+
+        <div id="orders-list" class="grid gap-4"></div>
+      </section>
+
+      <!-- TAB 4: BACKUP & RESET -->
+      <section id="tab-backup" class="dash-panel hidden space-y-6">
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-charcoal">Backup &amp; Reset</h1>
+          <p class="text-sm text-charcoallight mt-1">Export your storefront data as a `.json` backup, restore from a file, or reset to defaults.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="bg-white rounded-3xl border border-pastel/70 shadow-card p-6 flex flex-col">
+            <div class="text-3xl mb-3">📤</div>
+            <h3 class="font-display text-lg font-bold text-charcoal mb-2">Export Backup</h3>
+            <p class="text-xs text-charcoallight leading-relaxed mb-5 flex-1">Download all settings, menu items, and order inquiries as a single `.json` file.</p>
+            <button id="export-json-btn" type="button" class="w-full py-2.5 rounded-full bg-charcoal text-cream text-xs font-semibold hover:bg-berry transition-colors">
+              Download JSON Backup
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-pastel/70 shadow-card p-6 flex flex-col">
+            <div class="text-3xl mb-3">📥</div>
+            <h3 class="font-display text-lg font-bold text-charcoal mb-2">Import Backup</h3>
+            <p class="text-xs text-charcoallight leading-relaxed mb-5 flex-1">Restore your entire storefront from a previously exported `.json` backup file.</p>
+            <label class="w-full py-2.5 rounded-full bg-pastel/50 text-charcoal text-xs font-semibold hover:bg-pastel transition-colors text-center cursor-pointer">
+              <span>Choose JSON File</span>
+              <input type="file" id="import-json-input" accept=".json" class="hidden" />
+            </label>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-pastel/70 shadow-card p-6 flex flex-col">
+            <div class="text-3xl mb-3">🔄</div>
+            <h3 class="font-display text-lg font-bold text-charcoal mb-2">Reset to Defaults</h3>
+            <p class="text-xs text-charcoallight leading-relaxed mb-5 flex-1">Restore the original BakeHouse by Ruby settings, sample menu, and starter inquiries.</p>
+            <button id="reset-defaults-btn" type="button" class="w-full py-2.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-semibold hover:bg-red-100 transition-colors">
+              Reset All Data
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MENU ITEM ADD/EDIT MODAL ==================== -->
+  <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/55 backdrop-blur-sm">
+    <div class="modal-enter bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-pastel">
+      <div class="flex items-center justify-between mb-5">
+        <h3 id="item-modal-title" class="font-display text-2xl font-bold text-charcoal">Add Menu Item</h3>
+        <button id="close-item-modal" type="button" class="p-1.5 rounded-full text-charcoallight hover:bg-blush">✕</button>
+      </div>
+
+      <form id="item-form" class="space-y-4">
+        <input type="hidden" id="edit-item-id" />
+        <div class="grid grid-cols-4 gap-3">
+          <div class="col-span-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1">Item Name *</label>
+            <input type="text" id="edit-item-name" required placeholder="e.g., Strawberry Rose Cake"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1">Emoji</label>
+            <input type="text" id="edit-item-emoji" value="🎂"
+              class="w-full px-3 py-2.5 rounded-xl bg-blush border border-pastel text-sm text-center focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1">Category *</label>
+            <select id="edit-item-category" class="w-full px-3.5 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40">
+              <option value="Custom Cakes">Custom Cakes</option>
+              <option value="Cupcakes">Cupcakes</option>
+              <option value="Cakepops">Cakepops</option>
+              <option value="Muffins">Muffins</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1">Base Price (number) *</label>
+            <input type="number" id="edit-item-price" required min="0" step="1" placeholder="625"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1">Unit / Weight Label</label>
+            <input type="text" id="edit-item-unit" placeholder="e.g., per 500g, per piece"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1">Badge (optional)</label>
+            <input type="text" id="edit-item-badge" placeholder="e.g., Bestseller"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1">Availability</label>
+            <select id="edit-item-status" class="w-full px-3.5 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40">
+              <option value="In Stock">In Stock</option>
+              <option value="Sold Out">Sold Out</option>
+              <option value="Hidden">Hidden</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1">Description *</label>
+          <textarea id="edit-item-desc" rows="3" required placeholder="Short, appetizing description of flavors, box rules, or design notes..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40 resize-none"></textarea>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" id="cancel-item-btn" class="px-5 py-2.5 rounded-full bg-blush text-charcoal text-sm font-semibold hover:bg-pastel/40">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-full bg-berry text-white text-sm font-semibold shadow-soft hover:bg-berrydark">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER CONFIRMATION MODAL ==================== -->
+  <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/55 backdrop-blur-sm">
+    <div class="modal-enter bg-white rounded-[2rem] max-w-md w-full p-7 sm:p-8 shadow-2xl border border-pastel text-center">
+      <div class="w-16 h-16 rounded-full bg-pastel/40 flex items-center justify-center mx-auto mb-4 text-3xl">🎂</div>
+      <h3 class="font-display text-2xl font-bold text-charcoal mb-2">Inquiry Saved!</h3>
+      <p class="text-sm text-charcoallight mb-5">
+        Thank you for contacting <strong>BakeHouse by Ruby</strong>! Send the WhatsApp message to complete your inquiry.
+      </p>
+      <div id="modal-summary" class="text-left bg-blush rounded-2xl p-4 border border-pastel/70 text-xs space-y-1.5 text-charcoal mb-6"></div>
+      <div class="space-y-2.5">
+        <a id="whatsapp-order-btn" href="#" target="_blank" rel="noopener noreferrer"
+          class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#25D366] text-white font-semibold text-sm hover:bg-[#1EBE5D] transition-colors shadow-soft">
+          <span>💬</span>
+          <span>Send Order on WhatsApp</span>
+        </a>
+        <button id="close-modal-btn" type="button" class="w-full py-2.5 rounded-full bg-blush text-charcoal font-semibold text-sm border border-pastel hover:bg-pastel/40 transition-colors">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OWNER PASSWORD ACCESS MODAL ==================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/65 backdrop-blur-sm">
+    <div id="auth-modal-card" class="modal-enter bg-blush rounded-[2rem] max-w-sm w-full p-7 sm:p-8 shadow-2xl border-2 border-pastel text-center relative">
+      <button id="close-auth-modal" type="button" aria-label="Close"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full text-charcoallight hover:bg-pastel/50 flex items-center justify-center transition-colors">
+        ✕
+      </button>
+      <div class="w-14 h-14 rounded-2xl bg-charcoal text-pastel flex items-center justify-center mx-auto mb-4 shadow-card">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h3 class="font-display text-2xl font-bold text-charcoal mb-1">Owner Access</h3>
+      <p class="text-xs text-charcoallight mb-5">Enter your password to unlock the BakeHouse Owner Dashboard.</p>
+
+      <form id="auth-form" class="space-y-3 text-left">
+        <div class="relative">
+          <input type="password" id="auth-password-input" required autocomplete="current-password" placeholder="Enter password..."
+            class="w-full pl-4 pr-11 py-3 rounded-2xl bg-white border border-pastel text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-berry/40 focus:border-berry" />
+          <button type="button" id="toggle-auth-pwd" aria-label="Show password"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-charcoallight hover:text-berry transition-colors p-1">
+            <svg id="eye-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <svg id="eye-icon-closed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+            </svg>
+          </button>
+        </div>
+        <p id="auth-error" class="hidden text-xs font-semibold text-red-600 pl-1">Incorrect password. Please try again.</p>
+        <button type="submit" class="w-full py-3 rounded-full bg-berry text-white font-semibold text-sm shadow-soft hover:bg-berrydark transition-colors">
+          Unlock Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    // ===== SETUP: paste your Firebase settings and your login email here =====
+    const FIREBASE_CONFIG = { apiKey: 'AIzaSyDMuVUMWhizmPcoDchRsPdX6IXESHMaI7Q', authDomain: 'bakehouse-website.firebaseapp.com', projectId: 'bakehouse-website', appId: '1:34794261927:web:9691cf23028713ec197a82' };
+    const OWNER_EMAILS = ['bakehousebyruby@gmail.com', 'faarisq@gmail.com'];
+
+    const STORAGE_KEY = 'bakehouse_by_ruby_state_v3';
+
+    const DEFAULT_STATE = {
+      stickerVariant: 'classic',
+      settings: {
+        businessName: 'BakeHouse by Ruby',
+        tagline: 'Custom cakes, swirled cupcakes in boxes of 4 & 6, dipped cakepops, and warm muffins — baked fresh to order with pastel charm.',
+        announcement: '✨ Custom cakes priced per 500g (base + cream) • Cupcakes available in boxes of 4 & 6!',
+        showAnnouncement: true,
+        leadTime: 'Please place custom orders at least 48–72 hours in advance.',
+        currency: '₹',
+        phone: '+91 98765 43210',
+        email: 'hello@bakehousebyruby.com',
+        instagram: '@bakehousebyruby',
+        location: 'Nallagandla, Hyderabad'
+      },
+      menu: [
+        {
+          id: 'cake-vanilla',
+          name: 'Plain Vanilla',
+          category: 'Custom Cakes',
+          price: 550,
+          unit: 'per 500g',
+          pricePrefix: '',
+          scalesWithWeight: true,
+          emoji: '🎂',
+          badge: 'Classic',
+          status: 'In Stock',
+          description: 'Soft, fragrant Madagascar vanilla sponge layered with light whipped cream. Base + cream rate; fondant art, printouts & custom decor priced on top.'
+        },
+        {
+          id: 'cake-chocolate',
+          name: 'Chocolate',
+          category: 'Custom Cakes',
+          price: 600,
+          unit: 'per 500g',
+          pricePrefix: '',
+          scalesWithWeight: true,
+          emoji: '🍫',
+          badge: '',
+          status: 'In Stock',
+          description: 'Moist, rich cocoa sponge paired with smooth chocolate cream frosting. Base + cream rate; fondant & custom elements quoted separately.'
+        },
+        {
+          id: 'cake-vanilla-fruit',
+          name: 'Vanilla (Fruit Filling)',
+          category: 'Custom Cakes',
+          price: 600,
+          unit: 'per 500g',
+          pricePrefix: '',
+          scalesWithWeight: true,
+          emoji: '🍓',
+          badge: 'Fresh & Light',
+          status: 'In Stock',
+          description: 'Fluffy vanilla sponge layered with fresh seasonal fruit compote and whipped cream. Base + cream rate; custom design elements priced on top.'
+        },
+        {
+          id: 'cake-black-forest',
+          name: 'Black Forest',
+          category: 'Custom Cakes',
+          price: 625,
+          unit: 'per 500g',
+          pricePrefix: '',
+          scalesWithWeight: true,
+          emoji: '🍒',
+          badge: '',
+          status: 'In Stock',
+          description: 'Classic chocolate sponge soaked with cherry syrup, whipped cream, and dark chocolate shavings. Base + cream rate; theme decor quoted on top.'
+        },
+        {
+          id: 'cake-choc-truffle',
+          name: 'Chocolate Truffle',
+          category: 'Custom Cakes',
+          price: 625,
+          unit: 'per 500g',
+          pricePrefix: '',
+          scalesWithWeight: true,
+          emoji: '🤎',
+          badge: 'Bestseller',
+          status: 'In Stock',
+          description: 'Decadent dark chocolate sponge layered with silky chocolate ganache truffle cream. Base + cream rate; fondant & printouts priced on top.'
+        },
+        {
+          id: 'cake-butterscotch',
+          name: 'Butterscotch',
+          category: 'Custom Cakes',
+          price: 700,
+          unit: 'per 500g',
+          pricePrefix: '',
+          scalesWithWeight: true,
+          emoji: '🍯',
+          badge: 'Crowd Favorite',
+          status: 'In Stock',
+          description: 'Caramel-kissed sponge with velvety butterscotch cream and crunchy praline bits. Base + cream rate; custom toppers & fondant quoted on top.'
+        },
+        {
+          id: 'cake-red-velvet',
+          name: 'Red Velvet (Cream Cheese)',
+          category: 'Custom Cakes',
+          price: 700,
+          unit: 'per 500g',
+          pricePrefix: '',
+          scalesWithWeight: true,
+          emoji: '❤️',
+          badge: 'Signature',
+          status: 'In Stock',
+          description: 'Velvety crimson cocoa sponge paired with tangy, smooth cream cheese frosting. Base + cream rate; custom fondant & art priced separately.'
+        },
+        {
+          id: 'cupcake-vanilla',
+          name: 'Vanilla Cupcakes',
+          category: 'Cupcakes',
+          price: 55,
+          unit: 'per piece',
+          pricePrefix: 'From ',
+          scalesWithWeight: false,
+          emoji: '🧁',
+          badge: 'Boxes of 4 & 6',
+          status: 'In Stock',
+          description: 'Packed in boxes of 4 (from ₹220) or 6 (from ₹330) — order any combo of 4s & 6s! Final price depends on cream swirl & fondant details.'
+        },
+        {
+          id: 'cupcake-chocolate',
+          name: 'Chocolate Cupcakes',
+          category: 'Cupcakes',
+          price: 60,
+          unit: 'per piece',
+          pricePrefix: 'From ',
+          scalesWithWeight: false,
+          emoji: '🧁',
+          badge: 'Boxes of 4 & 6',
+          status: 'In Stock',
+          description: 'Packed in boxes of 4 (from ₹240) or 6 (from ₹360) — order any combo of 4s & 6s! Final price varies with cream & fondant customization.'
+        },
+        {
+          id: 'cakepops-custom',
+          name: 'Custom Theme Cakepops',
+          category: 'Cakepops',
+          price: 85,
+          unit: 'per piece',
+          pricePrefix: 'From ',
+          scalesWithWeight: false,
+          emoji: '🍭',
+          badge: 'Party Favors',
+          status: 'In Stock',
+          description: 'Rich cake truffle pops hand-dipped in pastel or dark chocolate with drizzles & sprinkles. Custom quoted for bulk party themes.'
+        },
+        {
+          id: 'muffins-bakery',
+          name: 'Bakery-Style Muffins',
+          category: 'Muffins',
+          price: 85,
+          unit: 'per piece',
+          pricePrefix: 'From ',
+          scalesWithWeight: false,
+          emoji: '🥯',
+          badge: 'Baked Fresh',
+          status: 'In Stock',
+          description: 'Soft, golden-domed muffins in Vanilla Choc-Chip, Double Chocolate, or Blueberry. Available in boxes of 4 or 6.'
+        }
+      ],
+      orders: [
+        {
+          id: 'ord-101',
+          createdAt: '2026-12-23',
+          name: 'Meera Nair',
+          phone: '+91 98490 11223',
+          email: 'meera.nair@example.com',
+          eventDate: '2026-12-29',
+          treatType: 'Custom Cakes',
+          servings: '1 kg • Chocolate Truffle',
+          notes: 'Estimated Base: ₹1,250 | Add-ons: Custom Fondant Art, Glossy-Paper Edible Printout | Pastel pink theme with butterfly toppers.',
+          status: 'New'
+        },
+        {
+          id: 'ord-102',
+          createdAt: '2026-12-21',
+          name: 'Rohan Kulkarni',
+          phone: '+91 99887 44556',
+          email: 'rohan.k@example.com',
+          eventDate: '2026-12-27',
+          treatType: 'Cupcakes',
+          servings: 'Box of 4 + Box of 6 (10 pcs) • Chocolate',
+          notes: 'Estimated Starting: ₹600 | Pastel blue & white buttercream swirls for a baby shower.',
+          status: 'Confirmed'
+        }
+      ]
+    };
+
+    // Load & Save Helpers
+    const firebaseReady = !!window.firebase && !FIREBASE_CONFIG.apiKey.startsWith('PASTE');
+    if (firebaseReady) firebase.initializeApp(FIREBASE_CONFIG);
+    const shopDoc = () => firebase.firestore().doc('shop/public');
+
+    function loadState() {
+      return { ...structuredClone(DEFAULT_STATE), orders: [] };
+    }
+
+    let state = loadState();
+    let activeMenuFilter = 'all';
+    let dashMenuFilter = 'all';
+    let weightMultiplier = 1;
+    let weightLabel = '500g';
+
+    function saveState() {
+      if (!firebaseReady || !firebase.auth().currentUser) return;
+      const { settings, menu, stickerVariant } = state;
+      shopDoc().set({ settings, menu, stickerVariant })
+        .catch(() => showToast('Not saved online. Check your connection and try again.', 'error'));
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-600 text-white' : 'bg-charcoal text-cream border border-pastel/40';
+      toast.className = `${bg} px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300 opacity-0 translate-y-2`;
+      toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✨'}</span><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function getLogoSVG(variant = 'classic') {
+      const isPastel = variant === 'pastel';
+      const bg = isPastel ? '#F6C6D0' : '#383838';
+      const fg = isPastel ? '#383838' : '#FDFBF7';
+      const accent = isPastel ? '#C95D75' : '#F2A6B8';
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BakeHouse by Ruby logo">
+          <circle cx="100" cy="100" r="95" fill="${bg}" />
+          <circle cx="100" cy="100" r="88" fill="none" stroke="${fg}" stroke-width="2.5" stroke-opacity="0.85" />
+          <circle cx="100" cy="100" r="82" fill="none" stroke="${accent}" stroke-width="1" stroke-opacity="0.7" />
+          <!-- Minimal Tiered Cake Icon -->
+          <path d="M84 68 h32 v10 h-32 z M89 58 h22 v10 h-22 z M99 49 v9" fill="none" stroke="${fg}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="99" cy="46" r="2.5" fill="${accent}" />
+          <!-- Brand Name -->
+          <text x="100" y="114" text-anchor="middle" fill="${fg}" font-family="Playfair Display, Georgia, serif" font-size="22" font-weight="700" letter-spacing="2.2">BAKEHOUSE</text>
+          <line x1="60" y1="126" x2="140" y2="126" stroke="${accent}" stroke-width="1.5" />
+          <text x="100" y="144" text-anchor="middle" fill="${fg}" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600" letter-spacing="3.5">BY RUBY</text>
+        </svg>
+      `;
+    }
+
+    function renderLogos() {
+      const svg = getLogoSVG(state.stickerVariant);
+      const navLogo = document.getElementById('nav-logo-container');
+      const heroLogo = document.getElementById('hero-logo-container');
+      const footerLogo = document.getElementById('footer-logo-container');
+      const dashLogo = document.getElementById('dash-logo-container');
+      if (navLogo) navLogo.innerHTML = svg;
+      if (heroLogo) heroLogo.innerHTML = svg;
+      if (footerLogo) footerLogo.innerHTML = getLogoSVG('pastel');
+      if (dashLogo) dashLogo.innerHTML = getLogoSVG('pastel');
+      updateStickerUI(state.stickerVariant);
+    }
+
+    function updateStickerUI(variant) {
+      const tClassic = document.getElementById('toggle-classic');
+      const tPastel = document.getElementById('toggle-pastel');
+      const note = document.getElementById('sticker-note');
+      const heroLogo = document.getElementById('hero-logo-container');
+      if (heroLogo) heroLogo.innerHTML = getLogoSVG(variant);
+      if (!tClassic || !tPastel || !note) return;
+
+      if (variant === 'pastel') {
+        tPastel.className = 'px-4 py-1.5 rounded-xl text-xs font-semibold transition-all bg-berry text-white shadow-sm';
+        tClassic.className = 'px-4 py-1.5 rounded-xl text-xs font-semibold transition-all text-charcoal hover:bg-pastel/40';
+        note.textContent = 'Previewing our upcoming pastel pink sticker edition!';
+      } else {
+        tClassic.className = 'px-4 py-1.5 rounded-xl text-xs font-semibold transition-all bg-charcoal text-cream shadow-sm';
+        tPastel.className = 'px-4 py-1.5 rounded-xl text-xs font-semibold transition-all text-charcoal hover:bg-pastel/40';
+        note.textContent = 'Signature charcoal & warm cream sticker on our boxes!';
+      }
+    }
+
+    // Apply Settings to Storefront
+    function renderStorefrontSettings() {
+      const s = state.settings;
+      const bar = document.getElementById('announcement-bar');
+      bar.classList.toggle('hidden', !s.showAnnouncement || !s.announcement.trim());
+      document.getElementById('store-announcement-text').textContent = s.announcement;
+
+      document.getElementById('store-hero-tagline').textContent = s.tagline;
+      document.getElementById('store-hero-location').textContent = `Baked Fresh in ${s.location}`;
+      document.getElementById('store-lead-time-hero').textContent = s.leadTime;
+      document.getElementById('store-lead-time-section').textContent = s.leadTime;
+      document.getElementById('store-lead-time-form').textContent = s.leadTime;
+
+      const nameParts = s.businessName.split(' by ');
+      document.getElementById('nav-business-name').textContent = (nameParts[0] || s.businessName).toUpperCase();
+      document.getElementById('nav-business-sub').textContent = nameParts[1] ? `by ${nameParts[1]}` : 'Custom Bakery';
+
+      document.getElementById('footer-business-name').textContent = s.businessName;
+      document.getElementById('footer-copy-name').textContent = s.businessName;
+      document.getElementById('footer-location').textContent = s.location;
+      document.getElementById('footer-phone').textContent = s.phone;
+      document.getElementById('footer-email').textContent = s.email;
+      document.getElementById('footer-instagram').textContent = s.instagram;
+    }
+
+    // Render Storefront Menu Grid
+    const CATEGORY_GRADIENTS = {
+      'Custom Cakes': 'from-[#FDE2E8] to-[#FDFBF7]',
+      'Cupcakes': 'from-[#FCE9EE] to-[#FDE2E8]',
+      'Cakepops': 'from-[#F6C6D0]/70 to-[#FFF7F8]',
+      'Muffins': 'from-[#FDFBF7] to-[#FCE9EE]'
+    };
+
+    function renderStorefrontMenu() {
+      const grid = document.getElementById('menu-grid');
+      const visibleItems = state.menu.filter(item => item.status !== 'Hidden');
+      const filtered = activeMenuFilter === 'all'
+        ? visibleItems
+        : visibleItems.filter(item => item.category === activeMenuFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-charcoallight text-sm bg-blush rounded-3xl border border-pastel/60">No items available in this category right now.</div>`;
+        return;
+      }
+
+      const cur = state.settings.currency;
+      grid.innerHTML = filtered.map(item => {
+        const soldOut = item.status === 'Sold Out';
+        const grad = CATEGORY_GRADIENTS[item.category] || 'from-[#FDE2E8] to-[#FDFBF7]';
+        const isCake = item.category === 'Custom Cakes' && item.scalesWithWeight !== false;
+        const displayPrice = isCake ? Number(item.price) * weightMultiplier : Number(item.price);
+        const displayUnit = isCake ? `for ${weightLabel} (base + cream)` : (item.unit || '');
+        const prefix = item.pricePrefix || '';
+
+        return `
+          <article class="group bg-blush rounded-3xl border border-pastel/70 overflow-hidden shadow-card hover:shadow-soft hover:-translate-y-1 transition-all flex flex-col ${soldOut ? 'opacity-80' : ''}">
+            <div class="h-40 bg-gradient-to-br ${grad} flex items-center justify-center relative">
+              ${item.badge ? `<span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/90 text-[11px] font-bold text-berry shadow-sm">${escapeHTML(item.badge)}</span>` : ''}
+              ${soldOut ? `<span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-charcoal text-cream text-[10px] font-bold uppercase tracking-wider">Sold Out</span>` : ''}
+              <span class="text-5xl group-hover:scale-110 transition-transform duration-300">${escapeHTML(item.emoji || '🎂')}</span>
+            </div>
+            <div class="p-6 flex flex-col flex-grow">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-berry mb-1">${escapeHTML(item.category)}</span>
+              <h3 class="font-display text-xl font-bold text-charcoal mb-2">${escapeHTML(item.name)}</h3>
+              <p class="text-xs sm:text-sm text-charcoallight leading-relaxed mb-5 flex-grow">${escapeHTML(item.description)}</p>
+              <div class="pt-4 border-t border-pastel/60 flex items-center justify-between gap-3">
+                <div>
+                  <span class="font-display text-lg font-bold text-charcoal block leading-tight">${escapeHTML(prefix)}${escapeHTML(cur)}${displayPrice.toLocaleString()}</span>
+                  ${displayUnit ? `<span class="text-[11px] text-charcoallight font-medium">${escapeHTML(displayUnit)}</span>` : ''}
+                </div>
+                <button type="button" data-cat="${escapeHTML(item.category)}" data-id="${escapeHTML(item.id)}" data-name="${escapeHTML(item.name)}"
+                  class="inquire-btn px-4 py-2 rounded-full ${soldOut ? 'bg-pastel text-charcoal' : 'bg-charcoal text-cream hover:bg-berry'} text-xs font-semibold transition-colors flex-shrink-0">
+                  ${soldOut ? 'Notify Me' : 'Inquire'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.inquire-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-cat');
+          const itemId = btn.getAttribute('data-id');
+          const itemName = btn.getAttribute('data-name');
+          const treatSelect = document.getElementById('treatType');
+          treatSelect.value = cat;
+          updateOrderFormVisibility();
+
+          if (cat === 'Custom Cakes') {
+            const cakeFlavorSel = document.getElementById('cakeFlavor');
+            if ([...cakeFlavorSel.options].some(o => o.value === itemId)) {
+              cakeFlavorSel.value = itemId;
+            }
+            const cakeWeightSel = document.getElementById('cakeWeight');
+            if ([...cakeWeightSel.options].some(o => o.value === String(weightMultiplier))) {
+              cakeWeightSel.value = String(weightMultiplier);
+            }
+            updateCakeEstimate();
+          } else if (cat === 'Cupcakes') {
+            const cupSel = document.getElementById('cupcakeFlavor');
+            if (itemName.toLowerCase().includes('chocolate')) cupSel.value = 'Chocolate';
+            else cupSel.value = 'Vanilla';
+            updateCupcakeEstimate();
+          } else {
+            document.getElementById('notes').value = `Interested in: ${itemName}. `;
+          }
+
+          document.getElementById('custom-order').scrollIntoView({ behavior: 'smooth' });
+          setTimeout(() => document.getElementById('customerName').focus(), 550);
+        });
+      });
+    }
+
+    // ==================== DASHBOARD RENDERERS ====================
+    function populateSettingsForm() {
+      const s = state.settings;
+      document.getElementById('set-businessName').value = s.businessName;
+      document.getElementById('set-currency').value = s.currency;
+      document.getElementById('set-tagline').value = s.tagline;
+      document.getElementById('set-showAnnouncement').checked = !!s.showAnnouncement;
+      document.getElementById('set-announcement').value = s.announcement;
+      document.getElementById('set-leadTime').value = s.leadTime;
+      document.getElementById('set-phone').value = s.phone;
+      document.getElementById('set-email').value = s.email;
+      document.getElementById('set-instagram').value = s.instagram;
+      document.getElementById('set-location').value = s.location;
+    }
+
+    function renderDashboardMenu() {
+      const tbody = document.getElementById('dash-menu-tbody');
+      const filtered = dashMenuFilter === 'all'
+        ? state.menu
+        : state.menu.filter(i => i.category === dashMenuFilter);
+
+      const cur = state.settings.currency;
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-10 text-center text-charcoallight text-sm">No items in this category yet. Click "+ Add New Item" to create one.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const statusColor = item.status === 'In Stock'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : item.status === 'Sold Out'
+            ? 'bg-amber-50 text-amber-700 border-amber-200'
+            : 'bg-gray-100 text-gray-600 border-gray-200';
+        return `
+          <tr class="hover:bg-blush/60 transition-colors">
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">${escapeHTML(item.emoji || '🎂')}</span>
+                <div>
+                  <p class="font-semibold text-charcoal">${escapeHTML(item.name)}</p>
+                  ${item.badge ? `<span class="text-[10px] font-bold text-berry uppercase tracking-wider">${escapeHTML(item.badge)}</span>` : ''}
+                </div>
+              </div>
+            </td>
+            <td class="px-5 py-4 text-xs font-medium text-charcoallight">${escapeHTML(item.category)}</td>
+            <td class="px-5 py-4 font-bold text-charcoal">
+              ${escapeHTML(item.pricePrefix || '')}${escapeHTML(cur)}${Number(item.price).toLocaleString()}
+              <span class="block text-[11px] font-normal text-charcoallight">${escapeHTML(item.unit || '')}</span>
+            </td>
+            <td class="px-5 py-4">
+              <span class="inline-block px-2.5 py-1 rounded-full border text-[11px] font-semibold ${statusColor}">${escapeHTML(item.status)}</span>
+            </td>
+            <td class="px-5 py-4 text-right whitespace-nowrap space-x-2">
+              <button data-edit="${item.id}" class="edit-item-btn px-3 py-1.5 rounded-lg bg-pastel/40 text-charcoal text-xs font-semibold hover:bg-pastel transition-colors">Edit</button>
+              <button data-del="${item.id}" class="del-item-btn px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100 transition-colors">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.edit-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => openItemModal(btn.getAttribute('data-edit')));
+      });
+      tbody.querySelectorAll('.del-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del');
+          state.menu = state.menu.filter(i => i.id !== id);
+          saveState();
+          renderDashboardMenu();
+          renderStorefrontMenu();
+          showToast('Menu item deleted.');
+        });
+      });
+    }
+
+    function updateNewOrdersBadge() {
+      const count = state.orders.filter(o => o.status === 'New').length;
+      document.getElementById('dash-new-orders-badge').textContent = count;
+    }
+
+    function renderDashboardOrders() {
+      const list = document.getElementById('orders-list');
+      const filter = document.getElementById('order-status-filter').value;
+      const filtered = filter === 'all'
+        ? state.orders
+        : state.orders.filter(o => o.status === filter);
+
+      updateNewOrdersBadge();
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="bg-white rounded-3xl border border-pastel/70 p-10 text-center text-charcoallight text-sm">No inquiries match this filter.</div>`;
+        return;
+      }
+
+      const statusOptions = ['New', 'Confirmed', 'In Progress', 'Completed', 'Archived'];
+      list.innerHTML = filtered.map(order => `
+        <div class="bg-white rounded-3xl border border-pastel/70 shadow-card p-5 sm:p-6 flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h3 class="font-display text-lg font-bold text-charcoal">${escapeHTML(order.name)}</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-pastel/40 text-berry text-[11px] font-bold">${escapeHTML(order.treatType)}</span>
+                <span class="text-xs text-charcoallight">• ${escapeHTML(order.servings)}</span>
+              </div>
+              <p class="text-xs text-charcoallight">
+                📞 ${escapeHTML(order.phone)} ${order.email ? ` &nbsp;|&nbsp; ✉️ ${escapeHTML(order.email)}` : ''} &nbsp;|&nbsp; 📅 Event: <strong class="text-charcoal">${escapeHTML(order.eventDate)}</strong>
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select data-order-id="${order.id}" class="order-status-select px-3 py-1.5 rounded-xl bg-blush border border-pastel text-xs font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-berry/40">
+                ${statusOptions.map(st => `<option value="${st}" ${order.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+              <button data-del-order="${order.id}" class="del-order-btn p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold" title="Delete inquiry">🗑️</button>
+            </div>
+          </div>
+          ${order.notes ? `<div class="p-3.5 rounded-2xl bg-blush/80 border border-pastel/50 text-xs text-charcoal leading-relaxed"><strong class="text-berry">Design Notes:</strong> ${escapeHTML(order.notes)}</div>` : ''}
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.order-status-select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const target = state.orders.find(o => o.id === sel.getAttribute('data-order-id'));
+          if (target) {
+            target.status = sel.value;
+            saveState();
+            updateNewOrdersBadge();
+            showToast(`Order marked as "${sel.value}".`);
+          }
+        });
+      });
+
+      list.querySelectorAll('.del-order-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-order');
+          state.orders = state.orders.filter(o => o.id !== id);
+          saveState();
+          renderDashboardOrders();
+          showToast('Order inquiry removed.');
+        });
+      });
+    }
+
+    // ==================== VIEW & TAB SWITCHING ====================
+    const storefrontView = document.getElementById('storefront-view');
+    const dashboardView = document.getElementById('dashboard-view');
+    const authModal = document.getElementById('auth-modal');
+    const authModalCard = document.getElementById('auth-modal-card');
+    const authInput = document.getElementById('auth-password-input');
+    const authError = document.getElementById('auth-error');
+    let isOwnerUnlocked = false;
+
+    function openDashboard() {
+      storefrontView.classList.add('hidden');
+      dashboardView.classList.remove('hidden');
+      populateSettingsForm();
+      renderDashboardMenu();
+      renderDashboardOrders();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAuthModal() {
+      if (isOwnerUnlocked) {
+        openDashboard();
+        return;
+      }
+      authError.classList.add('hidden');
+      authInput.value = '';
+      authInput.type = 'password';
+      document.getElementById('eye-icon-open').classList.remove('hidden');
+      document.getElementById('eye-icon-closed').classList.add('hidden');
+      authModal.classList.remove('hidden');
+      authModal.classList.add('flex');
+      setTimeout(() => authInput.focus(), 100);
+    }
+
+    function closeAuthModal() {
+      authModal.classList.add('hidden');
+      authModal.classList.remove('flex');
+    }
+
+    function lockAndExitToStorefront() {
+      isOwnerUnlocked = false;
+      if (firebaseReady) firebase.auth().signOut();
+      dashboardView.classList.add('hidden');
+      storefrontView.classList.remove('hidden');
+      renderStorefrontSettings();
+      renderStorefrontMenu();
+      populateCakeFlavorsDropdown();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Owner Dashboard locked.');
+    }
+
+    document.getElementById('footer-settings-icon').addEventListener('click', openAuthModal);
+    document.getElementById('close-auth-modal').addEventListener('click', closeAuthModal);
+    document.getElementById('back-to-store-btn').addEventListener('click', lockAndExitToStorefront);
+    document.getElementById('back-to-store-mobile').addEventListener('click', lockAndExitToStorefront);
+
+    // Show / Hide Password Toggle in Auth Modal
+    document.getElementById('toggle-auth-pwd').addEventListener('click', () => {
+      const isHidden = authInput.type === 'password';
+      authInput.type = isHidden ? 'text' : 'password';
+      document.getElementById('eye-icon-open').classList.toggle('hidden', isHidden);
+      document.getElementById('eye-icon-closed').classList.toggle('hidden', !isHidden);
+    });
+
+    // Submit Password in Auth Modal
+    document.getElementById('auth-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = authInput.value;
+      if (!firebaseReady) return showToast('Add your Firebase settings first.', 'error');
+      const signIn = (email) => firebase.auth().signInWithEmailAndPassword(email, entered);
+      signIn(OWNER_EMAILS[0]).catch(() => signIn(OWNER_EMAILS[1])).then(() => {
+        isOwnerUnlocked = true;
+        closeAuthModal();
+        openDashboard();
+        showToast('Welcome back to Owner Studio!');
+      }).catch(() => {
+        authError.classList.remove('hidden');
+        authModalCard.classList.remove('animate-shake');
+        void authModalCard.offsetWidth;
+        authModalCard.classList.add('animate-shake');
+        authInput.select();
+      });
+    });
+
+    // Change Password Form inside Dashboard
+    document.getElementById('change-password-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const currentPwd = document.getElementById('pwd-current').value;
+      const newPwd = document.getElementById('pwd-new').value;
+      const confirmPwd = document.getElementById('pwd-confirm').value;
+      const feedback = document.getElementById('pwd-feedback');
+      const expected = state.ownerPassword || 'ruby2026';
+
+      if (currentPwd !== expected) {
+        feedback.textContent = 'Current password is incorrect.';
+        feedback.className = 'text-xs font-semibold text-red-600 min-h-[1rem]';
+        return;
+      }
+      if (newPwd.length < 4) {
+        feedback.textContent = 'New password must be at least 4 characters.';
+        feedback.className = 'text-xs font-semibold text-red-600 min-h-[1rem]';
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        feedback.textContent = 'New password and confirmation do not match.';
+        feedback.className = 'text-xs font-semibold text-red-600 min-h-[1rem]';
+        return;
+      }
+
+      state.ownerPassword = newPwd;
+      saveState();
+      e.target.reset();
+      feedback.textContent = 'Password updated successfully!';
+      feedback.className = 'text-xs font-semibold text-emerald-700 min-h-[1rem]';
+      showToast('Dashboard password updated!');
+    });
+
+    // Dashboard Sidebar Tabs
+    const dashTabs = document.querySelectorAll('.dash-tab');
+    const dashPanels = document.querySelectorAll('.dash-panel');
+    dashTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-tab');
+        dashTabs.forEach(t => {
+          t.classList.remove('bg-berry', 'text-white');
+          t.classList.add('text-cream/80', 'hover:bg-white/10');
+        });
+        tab.classList.add('bg-berry', 'text-white');
+        tab.classList.remove('text-cream/80', 'hover:bg-white/10');
+        dashPanels.forEach(p => p.classList.toggle('hidden', p.id !== `tab-${target}`));
+      });
+    });
+
+    // Save Settings
+    document.getElementById('save-settings-btn').addEventListener('click', () => {
+      state.settings = {
+        businessName: document.getElementById('set-businessName').value.trim() || 'BakeHouse by Ruby',
+        currency: document.getElementById('set-currency').value,
+        tagline: document.getElementById('set-tagline').value.trim(),
+        showAnnouncement: document.getElementById('set-showAnnouncement').checked,
+        announcement: document.getElementById('set-announcement').value.trim(),
+        leadTime: document.getElementById('set-leadTime').value.trim(),
+        phone: document.getElementById('set-phone').value.trim(),
+        email: document.getElementById('set-email').value.trim(),
+        instagram: document.getElementById('set-instagram').value.trim(),
+        location: document.getElementById('set-location').value.trim()
+      };
+      saveState();
+      renderStorefrontSettings();
+      renderStorefrontMenu();
+      renderDashboardMenu();
+      updateCakeEstimate();
+      updateCupcakeEstimate();
+      showToast('Storefront settings saved!');
+    });
+
+    // Item Modal (Add / Edit)
+    const itemModal = document.getElementById('item-modal');
+    function openItemModal(editId = null) {
+      const form = document.getElementById('item-form');
+      form.reset();
+      document.getElementById('edit-item-id').value = editId || '';
+      if (editId) {
+        const item = state.menu.find(i => i.id === editId);
+        if (!item) return;
+        document.getElementById('item-modal-title').textContent = 'Edit Menu Item';
+        document.getElementById('edit-item-name').value = item.name;
+        document.getElementById('edit-item-emoji').value = item.emoji || '🎂';
+        document.getElementById('edit-item-category').value = item.category;
+        document.getElementById('edit-item-price').value = item.price;
+        document.getElementById('edit-item-unit').value = item.unit || '';
+        document.getElementById('edit-item-badge').value = item.badge || '';
+        document.getElementById('edit-item-status').value = item.status;
+        document.getElementById('edit-item-desc').value = item.description;
+      } else {
+        document.getElementById('item-modal-title').textContent = 'Add Menu Item';
+        document.getElementById('edit-item-emoji').value = '🎂';
+        document.getElementById('edit-item-unit').value = 'per 500g';
+      }
+      itemModal.classList.remove('hidden');
+      itemModal.classList.add('flex');
+    }
+
+    function closeItemModal() {
+      itemModal.classList.add('hidden');
+      itemModal.classList.remove('flex');
+    }
+
+    document.getElementById('add-item-btn').addEventListener('click', () => openItemModal(null));
+    document.getElementById('close-item-modal').addEventListener('click', closeItemModal);
+    document.getElementById('cancel-item-btn').addEventListener('click', closeItemModal);
+
+    document.getElementById('item-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit-item-id').value;
+      const category = document.getElementById('edit-item-category').value;
+      const existing = id ? state.menu.find(i => i.id === id) : null;
+      const payload = {
+        id: id || `item-${Date.now()}`,
+        name: document.getElementById('edit-item-name').value.trim(),
+        emoji: document.getElementById('edit-item-emoji').value.trim() || '🎂',
+        category,
+        price: Number(document.getElementById('edit-item-price').value) || 0,
+        unit: document.getElementById('edit-item-unit').value.trim() || (category === 'Custom Cakes' ? 'per 500g' : 'per piece'),
+        pricePrefix: existing ? existing.pricePrefix : (category === 'Custom Cakes' ? '' : 'From '),
+        scalesWithWeight: category === 'Custom Cakes',
+        badge: document.getElementById('edit-item-badge').value.trim(),
+        status: document.getElementById('edit-item-status').value,
+        description: document.getElementById('edit-item-desc').value.trim()
+      };
+
+      if (id) {
+        const idx = state.menu.findIndex(i => i.id === id);
+        if (idx !== -1) state.menu[idx] = payload;
+        showToast('Menu item updated!');
+      } else {
+        state.menu.unshift(payload);
+        showToast('New menu item added!');
+      }
+      saveState();
+      renderDashboardMenu();
+      renderStorefrontMenu();
+      populateCakeFlavorsDropdown();
+      closeItemModal();
+    });
+
+    // Weight Scale Pills in Menu Banner
+    document.querySelectorAll('.weight-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        weightMultiplier = Number(pill.getAttribute('data-mult')) || 1;
+        weightLabel = pill.getAttribute('data-label') || '500g';
+        document.querySelectorAll('.weight-pill').forEach(p => {
+          p.className = 'weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-charcoal border border-pastel hover:bg-pastel/40 transition-all';
+        });
+        pill.className = 'weight-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-charcoal text-cream shadow-sm transition-all';
+        renderStorefrontMenu();
+      });
+    });
+
+    // Menu Category Filters (Storefront & Dashboard)
+    document.querySelectorAll('.menu-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeMenuFilter = tab.getAttribute('data-filter');
+        document.querySelectorAll('.menu-tab').forEach(t => {
+          t.className = 'menu-tab px-5 py-2.5 rounded-full text-sm font-semibold bg-blush text-charcoal border border-pastel hover:bg-pastel/50 transition-all';
+        });
+        tab.className = 'menu-tab px-5 py-2.5 rounded-full text-sm font-semibold bg-charcoal text-cream shadow-sm transition-all';
+        renderStorefrontMenu();
+      });
+    });
+
+    document.querySelectorAll('.dash-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        dashMenuFilter = btn.getAttribute('data-cat');
+        document.querySelectorAll('.dash-cat-btn').forEach(b => {
+          b.className = 'dash-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white border border-pastel text-charcoal';
+        });
+        btn.className = 'dash-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-charcoal text-cream';
+        renderDashboardMenu();
+      });
+    });
+
+    document.getElementById('order-status-filter').addEventListener('change', renderDashboardOrders);
+
+    // Sticker Toggle Events
+    document.getElementById('toggle-classic').addEventListener('click', () => {
+      state.stickerVariant = 'classic';
+      saveState();
+      updateStickerUI('classic');
+    });
+    document.getElementById('toggle-pastel').addEventListener('click', () => {
+      state.stickerVariant = 'pastel';
+      saveState();
+      updateStickerUI('pastel');
+    });
+
+    // Mobile Menu
+    const mobileMenu = document.getElementById('mobile-menu');
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    // ==================== DYNAMIC INQUIRY FORM ESTIMATORS ====================
+    function populateCakeFlavorsDropdown() {
+      const sel = document.getElementById('cakeFlavor');
+      const cur = state.settings.currency;
+      const cakes = state.menu.filter(i => i.category === 'Custom Cakes' && i.status !== 'Hidden');
+      sel.innerHTML = cakes.map(c =>
+        `<option value="${escapeHTML(c.id)}" data-rate="${Number(c.price)}" data-name="${escapeHTML(c.name)}">${escapeHTML(c.name)} (${escapeHTML(cur)}${Number(c.price)} / 500g)</option>`
+      ).join('');
+      updateCakeEstimate();
+    }
+
+    function updateCakeEstimate() {
+      const sel = document.getElementById('cakeFlavor');
+      const weightSel = document.getElementById('cakeWeight');
+      const opt = sel.options[sel.selectedIndex];
+      const wOpt = weightSel.options[weightSel.selectedIndex];
+      if (!opt || !wOpt) return;
+      const rate = Number(opt.getAttribute('data-rate')) || 0;
+      const mult = Number(wOpt.value) || 1;
+      const name = opt.getAttribute('data-name') || '';
+      const wLabel = wOpt.getAttribute('data-label') || '500g';
+      const cur = state.settings.currency;
+      const total = rate * mult;
+      document.getElementById('cake-estimate-price').textContent = `${cur}${total.toLocaleString()}`;
+      document.getElementById('cake-estimate-sub').textContent = `${wLabel} ${name} (${cur}${rate} × ${mult}) • Fondant, printouts & custom art quoted separately`;
+    }
+
+    function updateCupcakeEstimate() {
+      const fSel = document.getElementById('cupcakeFlavor');
+      const bSel = document.getElementById('cupcakeBoxCombo');
+      const fOpt = fSel.options[fSel.selectedIndex];
+      const bOpt = bSel.options[bSel.selectedIndex];
+      if (!fOpt || !bOpt) return;
+      const rate = Number(fOpt.getAttribute('data-rate')) || 55;
+      const qtyVal = bOpt.value;
+      const boxLabel = bOpt.getAttribute('data-label') || '';
+      const cur = state.settings.currency;
+
+      if (qtyVal === 'custom') {
+        document.getElementById('cupcake-estimate-price').textContent = `From ${cur}${rate}/pc`;
+        document.getElementById('cupcake-estimate-sub').textContent = `Combine any boxes of 4 & 6 • Final price depends on cream & fondant work`;
+      } else {
+        const qty = Number(qtyVal) || 6;
+        const total = rate * qty;
+        document.getElementById('cupcake-estimate-price').textContent = `From ${cur}${total.toLocaleString()}`;
+        document.getElementById('cupcake-estimate-sub').textContent = `${boxLabel} • Final price varies with cream & fondant details`;
+      }
+    }
+
+    function updateOrderFormVisibility() {
+      const cat = document.getElementById('treatType').value;
+      const cakePanel = document.getElementById('cake-options-panel');
+      const cupPanel = document.getElementById('cupcake-options-panel');
+      const genericWrap = document.getElementById('generic-servings-wrap');
+      const servingsInput = document.getElementById('servings');
+
+      cakePanel.classList.toggle('hidden', cat !== 'Custom Cakes');
+      cupPanel.classList.toggle('hidden', cat !== 'Cupcakes');
+      const isGeneric = cat !== 'Custom Cakes' && cat !== 'Cupcakes';
+      genericWrap.classList.toggle('hidden', !isGeneric);
+      servingsInput.required = isGeneric;
+    }
+
+    document.getElementById('treatType').addEventListener('change', updateOrderFormVisibility);
+    document.getElementById('cakeFlavor').addEventListener('change', updateCakeEstimate);
+    document.getElementById('cakeWeight').addEventListener('change', updateCakeEstimate);
+    document.getElementById('cupcakeFlavor').addEventListener('change', updateCupcakeEstimate);
+    document.getElementById('cupcakeBoxCombo').addEventListener('change', updateCupcakeEstimate);
+
+    // Custom Order Form Submission -> Saves to localStorage Orders
+    const orderModal = document.getElementById('order-modal');
+    document.getElementById('eventDate').setAttribute('min', new Date().toISOString().split('T')[0]);
+
+    document.getElementById('order-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cat = document.getElementById('treatType').value;
+      const fulfillment = document.getElementById('fulfillmentType').value;
+      const rawNotes = document.getElementById('notes').value.trim();
+      let servingsSummary = '';
+      let computedDetails = '';
+
+      if (cat === 'Custom Cakes') {
+        const fSel = document.getElementById('cakeFlavor');
+        const wSel = document.getElementById('cakeWeight');
+        const fName = fSel.options[fSel.selectedIndex]?.getAttribute('data-name') || 'Custom Cake';
+        const wLabel = wSel.options[wSel.selectedIndex]?.getAttribute('data-label') || '1 kg';
+        const estPrice = document.getElementById('cake-estimate-price').textContent;
+        const addons = [...document.querySelectorAll('.design-addon:checked')].map(cb => cb.value);
+        servingsSummary = `${wLabel} • ${fName}`;
+        computedDetails = `Est. Base (Cake+Cream): ${estPrice} | Add-ons: ${addons.length ? addons.join(', ') : 'None'} | ${fulfillment}`;
+      } else if (cat === 'Cupcakes') {
+        const fName = document.getElementById('cupcakeFlavor').value;
+        const bSel = document.getElementById('cupcakeBoxCombo');
+        const bLabel = bSel.options[bSel.selectedIndex]?.getAttribute('data-label') || 'Box of 6';
+        const estPrice = document.getElementById('cupcake-estimate-price').textContent;
+        servingsSummary = `${bLabel} • ${fName}`;
+        computedDetails = `Est. Starting: ${estPrice} | ${fulfillment}`;
+      } else {
+        servingsSummary = document.getElementById('servings').value.trim() || 'Custom Quantity';
+        computedDetails = fulfillment;
+      }
+
+      const fullNotes = [computedDetails, rawNotes].filter(Boolean).join(' — ');
+
+      const newOrder = {
+        id: `ord-${Date.now()}`,
+        createdAt: new Date().toISOString().split('T')[0],
+        name: document.getElementById('customerName').value.trim(),
+        phone: document.getElementById('customerPhone').value.trim(),
+        email: document.getElementById('customerEmail').value.trim(),
+        eventDate: document.getElementById('eventDate').value,
+        treatType: cat,
+        servings: servingsSummary,
+        notes: fullNotes,
+        status: 'New'
+      };
+      
+
+      document.getElementById('modal-summary').innerHTML = `
+        <p><span class="font-bold">Name:</span> ${escapeHTML(newOrder.name)}</p>
+        <p><span class="font-bold">Phone:</span> ${escapeHTML(newOrder.phone)}</p>
+        <p><span class="font-bold">Event Date:</span> ${escapeHTML(newOrder.eventDate)}</p>
+        <p><span class="font-bold">Order:</span> ${escapeHTML(newOrder.treatType)} (${escapeHTML(newOrder.servings)})</p>
+        <p><span class="font-bold">Estimate &amp; Notes:</span> ${escapeHTML(newOrder.notes)}</p>
+      `;
+
+      // Build WhatsApp pre-filled message link using the owner's configured phone number
+      const waDigits = (state.settings.phone || '').replace(/\D/g, '');
+      const waMessage = [
+        `Hi ${state.settings.businessName}! I'd like to place a custom order inquiry:`,
+        ``,
+        `• *Name:* ${newOrder.name}`,
+        `• *Phone:* ${newOrder.phone}`,
+        `• *Event Date:* ${newOrder.eventDate}`,
+        `• *Order:* ${newOrder.treatType} (${newOrder.servings})`,
+        `• *Details & Notes:* ${newOrder.notes}`
+      ].join('\n');
+      const waBtn = document.getElementById('whatsapp-order-btn');
+      const waUrl = waDigits
+        ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waMessage)}`
+        : `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
+      if (waBtn) {
+        waBtn.href = waUrl;
+      }
+
+      orderModal.classList.remove('hidden');
+      orderModal.classList.add('flex');
+      e.target.reset();
+      updateOrderFormVisibility();
+      updateCakeEstimate();
+      updateCupcakeEstimate();
+
+      // Immediately open WhatsApp with the pre-filled order message
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      orderModal.classList.add('hidden');
+      orderModal.classList.remove('flex');
+    });
+
+    // Backup: Export JSON
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bakehouse-by-ruby-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded!');
+    });
+
+    // Backup: Import JSON
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.settings || !Array.isArray(parsed.menu) || !Array.isArray(parsed.orders)) {
+            throw new Error('Invalid backup format');
+          }
+          state = parsed;
+          saveState();
+          renderLogos();
+          renderStorefrontSettings();
+          renderStorefrontMenu();
+          populateSettingsForm();
+          renderDashboardMenu();
+          renderDashboardOrders();
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Backup: Reset to Default
+    document.getElementById('reset-defaults-btn').addEventListener('click', () => {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderLogos();
+      renderStorefrontSettings();
+      renderStorefrontMenu();
+      populateSettingsForm();
+      renderDashboardMenu();
+      renderDashboardOrders();
+      showToast('Storefront reset to default data.');
+    });
+
+    // Initial Boot
+    document.getElementById('year').textContent = new Date().getFullYear();
+    renderLogos();
+    renderStorefrontSettings();
+    renderStorefrontMenu();
+    populateCakeFlavorsDropdown();
+    updateOrderFormVisibility();
+    updateCupcakeEstimate();
+    updateNewOrdersBadge();
+    if (firebaseReady) shopDoc().get().then(snap => {
+      if (!snap.exists) return;
+      state = { ...state, ...snap.data() };
+      renderLogos();
+      renderStorefrontSettings();
+      renderStorefrontMenu();
+      populateCakeFlavorsDropdown();
+      updateOrderFormVisibility();
+    });
+  </script>
+</body>
+</html>
