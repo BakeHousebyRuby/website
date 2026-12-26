@@ -178,7 +178,7 @@
             </h1>
 
             <p id="store-hero-tagline" class="text-base sm:text-lg text-charcoallight leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
-              Custom cakes, swirled cupcakes, dipped cakepops, and pillowy muffins — crafted with love, premium ingredients, and pastel charm for every celebration.
+              Custom cakes, cupcakes, cakepops, warm muffins, and more — baked fresh to order.
             </p>
 
             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
@@ -231,6 +231,51 @@
     </section>
 
     <!-- MENU SECTION -->
+    <!-- GALLERY: add photo1.jpg, photo2.jpg ... next to index.html -->
+    <section id="gallery" class="hidden py-16 bg-cream">
+      <div class="max-w-6xl mx-auto px-4">
+        <h2 class="font-display text-3xl font-bold text-charcoal text-center mb-8">From Our Kitchen</h2>
+        <div class="relative">
+          <div id="gallery-track" class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"></div>
+          <button type="button" data-slide="-1" aria-label="Previous photos" class="hidden sm:block absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 text-charcoal text-xl shadow-card">‹</button>
+          <button type="button" data-slide="1" aria-label="Next photos" class="hidden sm:block absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 text-charcoal text-xl shadow-card">›</button>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        const track = document.getElementById('gallery-track');
+        const types = ['jpg', 'jpeg', 'png', 'JPG'];
+        function load(n, t) {
+          if (n > 30 || t >= types.length) return;
+          const img = new Image();
+          img.onload = () => {
+            img.alt = 'Bake photo ' + n;
+            img.className = 'snap-center flex-none w-4/5 sm:w-80 aspect-square object-cover rounded-3xl';
+            track.appendChild(img);
+            document.getElementById('gallery').classList.remove('hidden');
+            load(n + 1, 0);
+          };
+          img.onerror = () => load(n, t + 1);
+          img.src = 'photo' + n + '.' + types[t];
+        }
+        load(1, 0);
+        // Auto-slide every 4 seconds; waits while someone is using the gallery
+        let pausedUntil = 0;
+        const box = track.parentElement;
+        ['pointerdown', 'pointermove', 'touchmove', 'wheel', 'click'].forEach(e =>
+          box.addEventListener(e, () => { pausedUntil = Date.now() + 6000; }, { passive: true }));
+        setInterval(() => {
+          if (Date.now() < pausedUntil || document.hidden || track.children.length < 2) return;
+          const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 5;
+          const step = track.children[0].offsetWidth + 16;
+          track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + step });
+        }, 4000);
+        document.querySelectorAll('[data-slide]').forEach(b => b.onclick = () =>
+          track.scrollBy({ left: Number(b.dataset.slide) * track.clientWidth * 0.8 }));
+      })();
+    </script>
+
     <section id="menu" class="py-20 bg-white">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-10">
@@ -460,6 +505,18 @@
     </section>
 
     <!-- ABOUT & FOOTER -->
+    <dialog id="proof-dialog" onclick="this.close()" class="rounded-3xl p-3 max-w-[92vw] backdrop:bg-black/70">
+      <img id="proof-img" alt="Screenshot of the customer's WhatsApp message" class="max-h-[80vh] max-w-full rounded-2xl" />
+      <p class="text-center text-xs text-charcoallight pt-2">Tap to close</p>
+    </dialog>
+
+    <section id="testimonials" class="hidden py-16 bg-blush">
+      <div class="max-w-6xl mx-auto px-4">
+        <h2 class="font-display text-3xl font-bold text-charcoal text-center mb-8">What Our Customers Say</h2>
+        <div id="testimonial-list" class="flex flex-wrap justify-center gap-5"></div>
+      </div>
+    </section>
+
     <footer id="about" class="bg-charcoal text-cream pt-16 pb-10 border-t-4 border-roseaccent mt-auto">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid md:grid-cols-3 gap-10 pb-12 border-b border-white/10">
@@ -469,7 +526,7 @@
             <p id="footer-business-name" class="font-display text-xl font-semibold tracking-wider text-cream">BakeHouse by Ruby</p>
             <p id="footer-location" class="text-xs text-pastel mt-1 font-medium">Nallagandla, Hyderabad</p>
             <p class="text-sm text-cream/75 mt-2 max-w-xs">
-              Handcrafted custom cakes, cupcakes, cakepops, and muffins baked fresh with pastel charm.
+              Handcrafted custom cakes, cupcakes, cakepops, and muffins, baked fresh to order.
             </p>
           </div>
 
@@ -497,7 +554,7 @@
         <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/60">
           <p>&copy; <span id="year"></span> <span id="footer-copy-name">BakeHouse by Ruby</span>. All rights reserved.</p>
           <div class="flex items-center gap-3">
-            <p>All handcrafted with pastel charm.</p>
+            <p>All handcrafted with love.</p>
             <button id="footer-settings-icon" type="button" title="Owner Settings" aria-label="Owner Settings"
               class="p-1.5 rounded-full text-cream/30 hover:text-pastel hover:bg-white/10 transition-all duration-200 focus:outline-none">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -636,6 +693,10 @@
               <label class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Location / Service Area</label>
               <input type="text" id="set-location" class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm focus:outline-none focus:ring-2 focus:ring-berry/40" />
             </div>
+          </div>
+          <div>
+            <label for="set-testimonials" class="block text-xs font-bold text-charcoal mb-1.5">Testimonials (one per line: review - customer name | screenshot file, e.g. proof1.jpg)</label>
+            <textarea id="set-testimonials" rows="5" class="w-full px-4 py-2.5 rounded-xl bg-blush border border-pastel text-sm"></textarea>
           </div>
         </form>
 
@@ -928,7 +989,7 @@
       stickerVariant: 'classic',
       settings: {
         businessName: 'BakeHouse by Ruby',
-        tagline: 'Custom cakes, swirled cupcakes in boxes of 4 & 6, dipped cakepops, and warm muffins — baked fresh to order with pastel charm.',
+        tagline: 'Custom cakes, cupcakes, cakepops, warm muffins, and more — baked fresh to order.',
         announcement: '✨ Custom cakes priced per 500g • Cupcakes available in boxes of 4 & 6!',
         showAnnouncement: true,
         leadTime: 'Please place custom orders at least 48–72 hours in advance.',
@@ -1067,7 +1128,7 @@
           emoji: '🍭',
           badge: 'Party Favors',
           status: 'In Stock',
-          description: 'Rich cake truffle pops hand-dipped in pastel or dark chocolate with drizzles & sprinkles. Custom quoted for bulk party themes.'
+          description: 'Rich cake truffle pops hand-dipped in chocolate with drizzles & sprinkles. Custom quoted for bulk party themes.'
         },
         {
           id: 'muffins-bakery',
@@ -1093,7 +1154,7 @@
           eventDate: '2026-12-29',
           treatType: 'Custom Cakes',
           servings: '1 kg • Chocolate Truffle',
-          notes: 'Estimated Base: ₹1,250 | Add-ons: Custom Fondant Art, Glossy-Paper Edible Printout | Pastel pink theme with butterfly toppers.',
+          notes: 'Estimated Base: ₹1,250 | Add-ons: Custom Fondant Art, Glossy-Paper Edible Printout | Pink theme with butterfly toppers.',
           status: 'New'
         },
         {
@@ -1105,7 +1166,7 @@
           eventDate: '2026-12-27',
           treatType: 'Cupcakes',
           servings: 'Box of 4 + Box of 6 (10 pcs) • Chocolate',
-          notes: 'Estimated Starting: ₹600 | Pastel blue & white buttercream swirls for a baby shower.',
+          notes: 'Estimated Starting: ₹600 | Blue & white buttercream swirls for a baby shower.',
           status: 'Confirmed'
         }
       ]
@@ -1213,6 +1274,34 @@
 
     // Apply Settings to Storefront
     function renderStorefrontSettings() {
+      const reviews = (state.settings.testimonials || '').split('\n').map(t => t.trim()).filter(Boolean);
+      document.getElementById('testimonials').classList.toggle('hidden', !reviews.length);
+      document.getElementById('testimonial-list').replaceChildren(...reviews.map(entry => {
+        const [line, proof] = entry.split('|').map(p => p.trim());
+        const cut = line.lastIndexOf(' - ');
+        const card = document.createElement('figure');
+        card.className = 'w-full sm:w-80 bg-white rounded-3xl border border-pastel/70 shadow-card p-6';
+        const quote = document.createElement('blockquote');
+        quote.className = 'text-sm text-charcoal';
+        quote.textContent = cut > 0 ? line.slice(0, cut) : line;
+        const name = document.createElement('figcaption');
+        name.className = 'mt-3 text-xs font-bold text-berry';
+        name.textContent = cut > 0 ? line.slice(cut + 3) : '';
+        card.append(quote, name);
+        if (proof) {
+          const open = document.createElement('button');
+          open.type = 'button';
+          open.className = 'mt-3 text-xs font-semibold text-berry underline after:absolute after:inset-0';
+          open.textContent = 'See the WhatsApp message';
+          open.onclick = () => {
+            document.getElementById('proof-img').src = proof;
+            document.getElementById('proof-dialog').showModal();
+          };
+          card.classList.add('relative', 'cursor-pointer');
+          card.append(open);
+        }
+        return card;
+      }));
       const s = state.settings;
       const bar = document.getElementById('announcement-bar');
       bar.classList.toggle('hidden', !s.showAnnouncement || !s.announcement.trim());
@@ -1338,6 +1427,7 @@
       document.getElementById('set-email').value = s.email;
       document.getElementById('set-instagram').value = s.instagram;
       document.getElementById('set-location').value = s.location;
+      document.getElementById('set-testimonials').value = s.testimonials || '';
     }
 
     function renderDashboardMenu() {
@@ -1612,7 +1702,8 @@
         phone: document.getElementById('set-phone').value.trim(),
         email: document.getElementById('set-email').value.trim(),
         instagram: document.getElementById('set-instagram').value.trim(),
-        location: document.getElementById('set-location').value.trim()
+        location: document.getElementById('set-location').value.trim(),
+        testimonials: document.getElementById('set-testimonials').value.trim()
       };
       saveState();
       renderStorefrontSettings();
@@ -1960,6 +2051,8 @@
     if (firebaseReady) shopDoc().get().then(snap => {
       if (!snap.exists) return;
       state = { ...state, ...snap.data() };
+      if (/pastel/i.test(state.settings.tagline)) state.settings.tagline = 'Custom cakes, cupcakes, cakepops, warm muffins, and more — baked fresh to order.';
+      state.menu.forEach(i => i.description = (i.description || '').replace('pastel or dark chocolate', 'chocolate'));
       renderLogos();
       renderStorefrontSettings();
       renderStorefrontMenu();
